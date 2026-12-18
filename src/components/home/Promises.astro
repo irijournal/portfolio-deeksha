@@ -1,0 +1,82 @@
+---
+/** WHY UPGATE — honest promises as cards that stack on top of each other while you scroll (depth). */
+import Sticker from '../Sticker.astro';
+
+const cards = [
+  { n: '01', title: 'B.A. (Hons) History with Research', text: 'Miranda House, University of Delhi, 2023–2027. Where the archives, the heritage walks and the debating halls began.', emoji: 'grad-cap', bg: 'var(--p-light)', fg: 'var(--ink)' },
+  { n: '02', title: 'M.A. History', text: 'IGNOU, open and distance learning, from the July 2026 session: a second degree read alongside the first.', emoji: 'books', bg: 'var(--mustard)', fg: 'var(--ink)' },
+  { n: '03', title: 'Don Lavoie Fellowship, Governance Track', text: 'Mercatus Center at George Mason University, Virginia, for the Spring 2027 term.', emoji: 'globe', bg: 'var(--coral)', fg: '#fff' },
+  { n: '04', title: 'Commonwealth Policy & Diplomacy Fellowship', text: 'Commonwealth Youth Council, October 2026 to November 2027.', emoji: 'handshake', bg: 'var(--sage)', fg: '#fff' },
+  { n: '05', title: 'Persian, Aspire & Coursera', text: 'Certificate Course in Persian at St. Stephen’s College; Aspire Leaders Program (Aspire Institute, founded at Harvard); Feminism and Social Justice with Prof. Bettina Aptheker, UC Santa Cruz.', emoji: 'speech', bg: 'var(--ink)', fg: 'var(--p-xlight)' },
+  { n: '06', title: '97.5% in Class XII, 97.8% in Class X', text: 'CBSE, at St. Michael’s High School and Dr. D. Y. Patil Pushpalata Patil International School, Patna.', emoji: 'medal', bg: 'var(--p-light)', fg: 'var(--ink)' },
+];
+---
+
+<section class="why section" aria-labelledby="why-title">
+  <div class="wrap why__wrap">
+    <div class="why__intro">
+      <span class="eyebrow">05 — The hall of learning</span>
+      <h2 id="why-title" class="h2" data-split>Where I <span class="serif">learn</span></h2>
+      <p class="lead">Two degrees, two fellowships and a new language, stacked like books on a desk.</p>
+      <p class="hand why__scribble" aria-hidden="true">keep scrolling, they stack ↓</p>
+    </div>
+
+    <ol class="why__stack" role="list">
+      {
+        cards.map((c, i) => (
+          <li class="pcard" style={`--bg:${c.bg};--fg:${c.fg};--i:${i};top:calc(var(--header-h) + 20px + ${i * 14}px)`} data-stack-card>
+            <div class="pcard__inner">
+              <span class="pcard__n">{c.n}</span>
+              <h3 class="pcard__title">{c.title}</h3>
+              <p class="pcard__text">{c.text}</p>
+              <Sticker name={c.emoji} size={150} rotate={i % 2 ? 10 : -10} class="pcard__sticker" />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .why__wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(30px, 5vw, 80px); align-items: start; }
+  .why__intro { position: sticky; top: calc(var(--header-h) + 30px); display: grid; gap: 20px; }
+  .why__scribble { font-size: 22px; color: var(--p2); rotate: -3deg; }
+  .why__stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; padding-bottom: 6vh; }
+  .pcard { position: sticky; }
+  .pcard__inner {
+    position: relative; min-height: clamp(280px, 30vw, 380px); padding: clamp(26px, 3vw, 44px); border-radius: 34px; overflow: hidden;
+    background: var(--bg); color: var(--fg); display: grid; align-content: space-between; gap: 18px;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.3) inset, 0 30px 60px -30px rgba(28, 25, 78, 0.45); transform-origin: 50% 0;
+  }
+  .pcard__n { font-family: var(--f-mono); font-weight: 500; font-size: 14px; letter-spacing: 0.14em; opacity: 0.7; }
+  .pcard__title { font-family: var(--f-display); font-weight: 400; text-transform: none; font-size: clamp(26px, 2.7vw, 46px); line-height: 0.94; max-width: 14ch; padding-right: clamp(70px, 9vw, 130px); }
+  .pcard__text { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.5; max-width: 40ch; opacity: 0.92; }
+  .pcard__inner :global(.pcard__sticker) { position: absolute; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 36px); --s: clamp(90px, 11vw, 150px) !important; width: var(--s); height: var(--s); }
+  @media (max-width: 900px) {
+    .why__wrap { grid-template-columns: 1fr; }
+    .why__intro { position: static; }
+    .pcard__title { max-width: 11ch; }
+    .pcard__inner :global(.pcard__sticker) { --s: 84px !important; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cards = gsap.utils.toArray<HTMLElement>('[data-stack-card]');
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      if (!next) return;
+      const inner = card.querySelector('.pcard__inner');
+      gsap.fromTo(inner, { scale: 1, filter: 'brightness(1)' }, {
+        scale: 0.92 - (cards.length - i) * 0.006,
+        filter: 'brightness(0.86)',
+        ease: 'none',
+        scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 25%', scrub: true },
+      });
+    });
+  }
+</script>

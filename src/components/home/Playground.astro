@@ -1,0 +1,82 @@
+---
+import Button from '../Button.astro';
+import { emoji } from '../../lib/url';
+
+const stickers = [
+  ['books', 'reading'], ['pencil', 'essays'], ['globe', 'UNESCO'], ['india-map', 'fieldwork'], ['megaphone', 'talks'],
+  ['grad-cap', 'Miranda House'], ['medal', 'honours'], ['magnifier', 'archives'], ['compass', 'field trips'], ['memo', 'briefs'],
+  ['amphora', 'excavations'], ['lotus', 'culture'], ['musical-note', 'folk songs'], ['speech', 'debates'], ['handshake', 'diplomacy'],
+  ['camera', 'films'], ['bulb', 'ideas'], ['heart-purple', 'care'],
+];
+---
+
+<section class="play section" aria-labelledby="play-title">
+  <div class="wrap">
+    <div class="play__head">
+      <div>
+        <span class="eyebrow">10 — Creativity break</span>
+        <h2 id="play-title" class="h2" data-split>Go on, <span class="serif">throw things.</span></h2>
+      </div>
+      <p class="lead">Every sticker here is something I love doing. Drag them, toss them, stack them — I do this between chapters too.</p>
+    </div>
+
+    <div class="play__box" data-playground>
+      <div class="play__under">
+        <p class="play__big">Your project<br /><span class="serif">next?</span></p>
+        <Button href="#contact" variant="dark" cursor="say hi">Write to me</Button>
+      </div>
+      <div class="play__layer" data-play-layer>
+        {
+          stickers.map(([n, label], i) => (
+            <img class="play__s" src={emoji(n)} alt="" title={label} width="256" height="256" loading="lazy" draggable="false" data-i={i} data-cursor="drag" />
+          ))
+        }
+      </div>
+      <div class="play__tools">
+        <button type="button" class="play__btn" data-play-shake>Shake it</button>
+        <button type="button" class="play__btn" data-play-more>+ More stickers</button>
+      </div>
+      <p class="play__note hand" aria-hidden="true">(they’re heavier than they look)</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .play__head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: clamp(30px, 4vw, 52px); }
+  .play__head .h2 { margin-top: 18px; }
+  .play__box {
+    position: relative; height: clamp(440px, 46vw, 640px); border-radius: 36px; overflow: hidden; isolation: isolate; touch-action: pan-y;
+    background:
+      radial-gradient(60% 80% at 50% 110%, rgba(215, 169, 77, 0.55), transparent 70%),
+      radial-gradient(70% 70% at 10% 0%, rgba(236, 201, 180, 0.9), transparent 70%),
+      var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 -30px 60px -30px rgba(28, 25, 78, 0.25);
+  }
+  .play__under { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; text-align: center; z-index: 0; }
+  .play__big { font-family: var(--f-display); font-weight: 400; text-transform: none; font-size: clamp(44px, 8vw, 132px); line-height: 0.86; color: var(--ink); opacity: 0.92; }
+  .play__big .serif { text-transform: none; color: var(--p); font-size: 1.1em; }
+  .play__layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .play__s {
+    position: absolute; left: 0; top: 0; width: var(--size, 110px); height: var(--size, 110px); pointer-events: auto; touch-action: none; cursor: grab;
+    user-select: none; -webkit-user-drag: none; will-change: transform; transform: translate(-200px, -200px);
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 12px 14px rgba(28, 25, 78, 0.25));
+  }
+  .play__s:active { cursor: grabbing; }
+  .play__tools { position: absolute; right: 18px; top: 18px; z-index: 2; display: flex; gap: 8px; }
+  .play__btn {
+    padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); font-weight: 700; font-size: 14px;
+    backdrop-filter: blur(6px); transition: background 0.25s, transform 0.25s var(--ease-out);
+  }
+  .play__btn:hover { background: #fff; transform: translateY(-2px); }
+  .play__note { position: absolute; left: 22px; top: 18px; z-index: 2; color: var(--p2); font-size: 20px; rotate: -3deg; }
+  /* reduced motion / no JS: a neat static pile */
+  .play__box.is-static .play__layer { display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 4px; padding: 20px; }
+  .play__box.is-static .play__s { position: relative; transform: none; --size: 76px; }
+  :global(html:not(.js)) .play__layer { display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 4px; padding: 20px; }
+  :global(html:not(.js)) .play__s { position: relative; transform: none; --size: 76px; }
+  @media (max-width: 900px) {
+    .play__head { grid-template-columns: 1fr; }
+    .play__note { display: none; }
+    .play__tools { left: 14px; right: auto; top: 14px; }
+  }
+</style>

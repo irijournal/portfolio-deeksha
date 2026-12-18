@@ -1,0 +1,129 @@
+---
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import { talks, SCREEN, LINKEDIN } from '../../data/cv';
+const COL = ['#6d4bc3', '#e5704c', '#2db292', '#b35aa8', '#e9b845'];
+const STK = ['megaphone', 'globe', 'books', 'speech', 'compass', 'bulb', 'mountain', 'musical-note', 'lotus', 'memo'];
+const SERVICES = [
+  ...talks.map(([date, venue, title, event], i) => ({ name: venue.split(',')[0], short: title === 'Delegate' || title === 'Online panel' ? `${title}, ${event}` : `${title} — ${event}`, timeline: date, kind: venue.split(',').slice(1).join(',').trim() || 'India', emoji: STK[i % STK.length], color: COL[i % COL.length], href: '#contact', ext: false })),
+  ...SCREEN.map((f, i) => ({ name: f.title, short: 'A history film I researched and scripted for Prachyam', timeline: f.where, kind: 'watch ↗', emoji: 'camera', color: COL[(i + 2) % COL.length], href: f.url, ext: true })),
+];
+import { url, emoji } from '../../lib/url';
+
+---
+
+<section class="svc section" id="services" aria-labelledby="svc-title">
+  <div class="wrap">
+    <div class="svc__head">
+      <div>
+        <span class="eyebrow">04 — The stage</span>
+        <h2 id="svc-title" class="h2 svc__title" data-split>Talks, papers <span class="serif">&amp;&nbsp;films</span></h2>
+      </div>
+      <div class="svc__aside">
+        <p class="lead">Ten papers, panels and delegations, from Tufts University to IIAS Shimla, and the history films I researched and scripted for Prachyam.</p>
+        <Button href={LINKEDIN} variant="soft" icon="arrow-up-right" external>More on LinkedIn</Button>
+      </div>
+    </div>
+
+    <ol class="svc__list" role="list" data-svc-list>
+      {
+        SERVICES.map((s, i) => (
+          <li class="svc__row" data-reveal style={`--c:${s.color}`}>
+            <a href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noopener' : undefined} class="svc__link" data-emoji={emoji(s.emoji)} data-cursor="explore">
+              <span class="svc__idx">{String(i + 1).padStart(2, '0')}</span>
+              <span class="svc__name">{s.name}</span>
+              <span class="svc__short">{s.short}</span>
+              <span class="svc__meta">
+                <span>{s.timeline}</span>
+                <span class="muted">{s.kind}</span>
+              </span>
+              <span class="svc__go" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
+              <img class="svc__mob-emoji" src={emoji(s.emoji)} alt="" width="256" height="256" loading="lazy" />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <img class="svc__float" data-svc-float alt="" width="256" height="256" aria-hidden="true" src={emoji(SERVICES[0].emoji)} />
+  </div>
+</section>
+
+<style>
+  .svc__head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: end; margin-bottom: clamp(40px, 5vw, 70px); }
+  .svc__title { margin-top: 18px; }
+  .svc__aside { display: grid; gap: 22px; justify-items: start; }
+  .svc__list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); position: relative; }
+  .svc__row { border-bottom: 1px solid var(--line-2); }
+  .svc__link {
+    position: relative; display: grid; grid-template-columns: 64px minmax(0, 1.15fr) minmax(0, 1.25fr) 150px 56px; gap: 24px; align-items: center;
+    padding: clamp(18px, 2.2vw, 30px) 10px; isolation: isolate; transition: color 0.35s var(--ease);
+  }
+  .svc__link::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: 18px;
+    clip-path: inset(50% 0 50% 0 round 18px); transition: clip-path 0.55s var(--ease-out);
+  }
+  .svc__link:hover, .svc__link:focus-visible { color: #fff; }
+  .svc__link:hover::before, .svc__link:focus-visible::before { clip-path: inset(0 0 0 0 round 18px); }
+  .svc__idx { font-family: var(--f-mono); font-weight: 500; font-size: 14px; letter-spacing: 0.1em; color: var(--muted); }
+  .svc__name {
+    font-family: var(--f-display); font-weight: 400; text-transform: none; font-size: clamp(24px, 2.7vw, 44px); line-height: 0.95;
+    letter-spacing: -0.01em; transition: transform 0.5s var(--ease-out);
+  }
+  .svc__link:hover .svc__name { transform: translateX(14px); }
+  .svc__short { color: var(--muted-2); font-size: 16.5px; line-height: 1.45; max-width: 46ch; transition: color 0.35s; }
+  .svc__link:hover .svc__short { color: #d3cbb8; }
+  .svc__meta { display: grid; gap: 4px; font-weight: 700; font-size: 15px; }
+  .svc__link:hover .svc__meta .muted { color: #b3add6; }
+  .svc__go {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--p-xlight); color: var(--ink);
+    transition: background 0.35s, transform 0.5s var(--ease-out);
+  }
+  .svc__link:hover .svc__go { background: var(--mustard); transform: rotate(45deg); }
+  .svc__mob-emoji { display: none; }
+  .svc__float {
+    position: fixed; left: 0; top: 0; width: 150px; height: 150px; z-index: 60; pointer-events: none; opacity: 0;
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 18px 22px rgba(16, 17, 15, 0.4));
+  }
+  @media (max-width: 1100px) {
+    .svc__link { grid-template-columns: 44px minmax(0, 1fr) 130px 52px; }
+    .svc__short { display: none; }
+  }
+  @media (max-width: 900px) {
+    .svc__head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .svc__link { grid-template-columns: 1fr auto; gap: 6px 14px; padding: 20px 4px; }
+    .svc__idx { grid-column: 1 / -1; }
+    .svc__name { font-size: 30px; }
+    .svc__meta { grid-column: 1; font-size: 14px; display: flex; gap: 12px; }
+    .svc__go { display: none; }
+    .svc__mob-emoji { display: block; grid-row: 2 / span 2; grid-column: 2; width: 58px; height: 58px; rotate: -8deg; filter: drop-shadow(0 8px 10px rgba(28, 25, 78, 0.25)); }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const list = document.querySelector<HTMLElement>('[data-svc-list]');
+  const img = document.querySelector<HTMLImageElement>('[data-svc-float]');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (list && img && fine) {
+    const xTo = gsap.quickTo(img, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(img, 'y', { duration: 0.5, ease: 'power3' });
+    const rTo = gsap.quickTo(img, 'rotate', { duration: 0.6, ease: 'power3' });
+    gsap.set(img, { scale: 0.4, xPercent: 0 });
+    let lastX = 0;
+    list.addEventListener('pointermove', (e) => {
+      xTo(e.clientX + 30);
+      yTo(e.clientY - 170);
+      rTo(gsap.utils.clamp(-25, 25, (e.clientX - lastX) * 1.4));
+      lastX = e.clientX;
+    });
+    list.querySelectorAll<HTMLAnchorElement>('.svc__link').forEach((a) => {
+      a.addEventListener('pointerenter', () => {
+        if (a.dataset.emoji && !img.src.endsWith(a.dataset.emoji)) img.src = a.dataset.emoji;
+        gsap.to(img, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' });
+      });
+    });
+    list.addEventListener('pointerleave', () => gsap.to(img, { opacity: 0, scale: 0.4, duration: 0.3 }));
+  }
+</script>

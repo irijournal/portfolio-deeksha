@@ -1,0 +1,92 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../config/site';
+import { url } from '../lib/url';
+
+const year = new Date().getFullYear();
+const socials = Object.entries(SITE.socials).filter(([, v]) => v);
+---
+
+<footer class="ftr dark">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <span class="hdr__wm"><span class="wm">deeksha<b>.</b></span><span class="wm-s">tyagi</span></span>
+        <p class="muted">
+          Historian, researcher and writer from {SITE.basedIn}. Archives, field notes, essays and talks.
+        </p>
+        <a href={`mailto:${SITE.email}`} class="ftr__mail link-u">{SITE.email}</a>
+      </div>
+
+      <nav class="ftr__cols" aria-label="Footer">
+        <div>
+          <p class="ftr__h">Rooms</p>
+          <ul role="list">
+            <li><a href="#work">Work</a></li>
+            <li><a href="#writing">Writing</a></li>
+            <li><a href="#talks">Talks &amp; films</a></li>
+            <li><a href="#learning">Learning</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="ftr__h">Wings</p>
+          <ul role="list">
+            <li><a href="#collection">The collection</a></li><li><a href="#capsule">The pharmacy</a></li><li><a href="#cabinet">The treasury</a></li><li><a href="#process">How I work</a></li><li><a href="#play">Playground</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="ftr__h">Say hello</p>
+          <ul role="list">
+            <li><a href={`mailto:${SITE.email}`}>Write to me</a></li>
+            
+            
+            {SITE.whatsapp && <li><a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>}
+            {socials.map(([k, v]) => <li><a href={v} target="_blank" rel="noopener" class="cap">{k}</a></li>)}
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="ftr__mega" aria-hidden="true">
+      <span>deek</span><span class="ftr__arch"></span><span>sha</span>
+    </div>
+
+    <div class="ftr__bottom">
+      <p>© {year} Deeksha Tyagi. Paintings via Wikimedia Commons, sculptures via the Cleveland Museum of Art: public domain / CC0.</p>
+      <p class="ftr__legal">
+        
+        <button type="button" class="ftr__top-btn" data-to-top>Back to top <Icon name="arrow-up" size={14} /></button>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { position: relative; z-index: 1; padding: clamp(70px, 9vw, 130px) 0 28px; overflow: hidden; }
+  .ftr__top { display: grid; grid-template-columns: 1.1fr 1.6fr; gap: clamp(30px, 6vw, 100px); }
+  .ftr__brand { display: grid; gap: 18px; align-content: start; justify-items: start; max-width: 420px; }
+  .ftr__mail { font-size: clamp(20px, 1.8vw, 26px); font-weight: 700; color: #fff; }
+  .ftr__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .ftr__h { font-family: var(--f-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--p-light); margin-bottom: 14px; }
+  .ftr__cols ul { display: grid; gap: 9px; }
+  .ftr__cols a { color: #e2dcf2; transition: color 0.2s; }
+  .ftr__cols a:hover { color: var(--mustard); }
+  .cap { text-transform: capitalize; }
+  .ftr__mega {
+    display: flex; align-items: flex-end; justify-content: center; gap: 0.06em; margin: clamp(50px, 8vw, 110px) 0 0.26em;
+    font-family: var(--f-display); font-weight: 400; font-size: clamp(64px, 18.5vw, 300px); line-height: 0.78; letter-spacing: -0.03em;
+    color: var(--p-xlight); user-select: none;
+  }
+  .ftr__arch {
+    width: 0.62em; height: 0.74em; margin: 0 0.04em 0.02em; border-radius: 0.31em 0.31em 0 0;
+    background: var(--sunrise); box-shadow: inset 0 0 0 0.05em rgba(255, 255, 255, 0.1);
+  }
+  .ftr__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line-dark); font-size: 14.5px; color: #b3add6; }
+  .ftr__legal { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .ftr__legal a:hover, .ftr__top-btn:hover { color: #fff; }
+  .ftr__top-btn { display: inline-flex; align-items: center; gap: 6px; color: #b3add6; }
+  @media (max-width: 900px) {
+    .ftr__top { grid-template-columns: 1fr; }
+    .ftr__cols { grid-template-columns: 1fr 1fr; }
+  }
+</style>

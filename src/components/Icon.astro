@@ -1,0 +1,30 @@
+---
+/** Phosphor icon (MIT) inlined at build time. Usage: <Icon name="arrow-up-right" /> */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  weight?: 'bold' | 'regular' | 'fill' | 'duotone' | 'light' | 'thin';
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { name, weight = 'bold', size = 20, class: cls = '', label } = Astro.props;
+const file = join(
+  process.cwd(),
+  'node_modules/@phosphor-icons/core/assets',
+  weight,
+  `${name}${weight === 'regular' ? '' : '-' + weight}.svg`
+);
+let svg = '';
+try {
+  svg = readFileSync(file, 'utf8');
+} catch {
+  svg = '<svg viewBox="0 0 256 256"></svg>';
+}
+const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+svg = svg.replace('<svg ', `<svg width="${size}" height="${size}" ${a11y} focusable="false" class="icon ${cls}" `);
+---
+
+<Fragment set:html={svg} />

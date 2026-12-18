@@ -1,0 +1,141 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+
+const links = [
+  { label: 'Work', href: '#work', n: '01' },
+  { label: 'Writing', href: '#writing', n: '02' },
+  { label: 'Talks', href: '#talks', n: '03' },
+  { label: 'Learning', href: '#learning', n: '04' },
+];
+const path = Astro.url.pathname;
+const SOUNDSCAPES = [
+  { id: 'off', label: 'Off', note: 'silence, as you like it' },
+  { id: 'hush', label: 'Gallery hush', note: 'soft chords, a quiet room' },
+  { id: 'rain', label: 'Rain on the window', note: 'drops on glass, a roof far off' },
+  { id: 'tanpura', label: 'Tanpura drone', note: 'Pa · Sa · Sa · Sa, on and on' },
+  { id: 'crickets', label: 'Starry-night crickets', note: 'a warm field after dark' },
+  { id: 'ocean', label: 'Ocean', note: 'slow waves, a little foam' },
+  { id: 'musicbox', label: 'Music box', note: 'a small tune, wound by hand' },
+  { id: 'vinyl', label: 'Vinyl & piano', note: 'crackle and late-night chords' },
+];
+---
+
+<header class="hdr" data-header>
+  <div class="hdr__in wrap">
+    <a href="#top" class="hdr__logo hdr__wm" aria-label="Deeksha Tyagi — back to the top"><span class="wm">deeksha<b>.</b></span><span class="wm-s">tyagi</span></a>
+
+    <nav class="hdr__nav" aria-label="Main">
+      {
+        links.map((l) => (
+          <a href={url(l.href)} class:list={['hdr__link', path.includes('/' + l.href) && 'is-active']}>
+            <span class="hdr__n">{l.n}</span>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hdr__right">
+      <div class="snd">
+        <button class="hdr__sound" type="button" data-sound-toggle aria-haspopup="true" aria-expanded="false" aria-controls="sound-panel" aria-label="Sound: choose a soundscape">
+          <span class="hdr__sound-t">Sound</span>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <div class="snd__panel" id="sound-panel" data-sound-panel hidden>
+          <p class="snd__title">Soundscapes <span>made live in your browser</span></p>
+          <div class="snd__list" role="radiogroup" aria-label="Soundscape">
+            {SOUNDSCAPES.map((s) => (
+              <label class="snd__opt">
+                <input type="radio" name="soundscape" value={s.id} />
+                <span class="snd__dot" aria-hidden="true"></span>
+                <span class="snd__name">{s.label}</span>
+                <span class="snd__note">{s.note}</span>
+              </label>
+            ))}
+          </div>
+          <label class="snd__vol"><span>Volume</span><input type="range" min="0" max="100" value="70" data-sound-volume /></label>
+        </div>
+      </div>
+      <a href="#contact" class="hdr__cta" data-magnetic>
+        Write to me <Icon name="arrow-up-right" size={15} />
+      </a>
+      <button class="hdr__menu" type="button" data-menu-open aria-expanded="false" aria-controls="menu">
+        <span class="hdr__menu-t">Menu</span>
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 80; height: var(--header-h);
+    transition: transform 0.5s var(--ease), background 0.4s, color 0.4s, box-shadow 0.4s;
+  }
+  .hdr__in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .hdr.is-scrolled { background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 1px 0 var(--line); }
+  .hdr.is-hidden { transform: translateY(-110%); }
+  :global(.hdr.on-dark) { color: var(--p-xlight); }
+  :global(.hdr.on-dark.is-scrolled) { background: color-mix(in srgb, var(--ink-2) 78%, transparent); box-shadow: 0 1px 0 var(--line-dark); }
+
+  .hdr__nav { display: flex; gap: clamp(16px, 2.4vw, 40px); }
+  .hdr__link { position: relative; font-weight: 600; font-size: 16px; display: inline-flex; gap: 6px; align-items: flex-start; padding: 6px 0; }
+  .hdr__n { font-family: var(--f-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.5; margin-top: -2px; }
+  .hdr__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
+  .hdr__link:hover::after, .hdr__link.is-active::after { transform: scaleX(1); transform-origin: left; }
+
+  .hdr__right { display: flex; align-items: center; gap: clamp(12px, 1.8vw, 28px); }
+  .hdr__sound { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-weight: 500; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .eq i { width: 3px; height: 4px; background: currentColor; border-radius: 2px; transition: height 0.3s; }
+  :global(.sound-on) .eq i { animation: eq 0.9s ease-in-out infinite; }
+  :global(.sound-on) .eq i:nth-child(2) { animation-delay: -0.3s; }
+  :global(.sound-on) .eq i:nth-child(3) { animation-delay: -0.55s; }
+  :global(.sound-on) .eq i:nth-child(4) { animation-delay: -0.15s; }
+  @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+  /* the soundscape picker */
+  .snd { position: relative; }
+  .snd__panel {
+    position: absolute; top: calc(100% + 14px); right: -12px; z-index: 60; width: 300px; padding: 16px 14px 14px;
+    background: #fbf8f2; color: var(--ink); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(28, 25, 78, 0.45), 0 0 0 1px rgba(28, 25, 78, 0.08);
+    font-family: var(--f-sans); letter-spacing: 0; text-transform: none;
+  }
+  .snd__panel[hidden] { display: none; }
+  .snd__title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 4px 10px; font-family: var(--f-display); font-style: italic; font-size: 18px; }
+  .snd__title span { font-family: var(--f-mono); font-style: normal; font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-2); }
+  .snd__list { display: grid; gap: 2px; }
+  .snd__opt { position: relative; display: grid; grid-template-columns: 16px 1fr; column-gap: 10px; align-items: center; padding: 7px 8px; border-radius: 10px; cursor: pointer; transition: background 0.25s; }
+  .snd__opt:hover { background: rgba(109, 75, 195, 0.08); }
+  .snd__opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .snd__dot { grid-row: span 2; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.45; }
+  .snd__opt input:checked ~ .snd__dot { opacity: 1; background: var(--p); border-color: var(--p); box-shadow: 0 0 0 3px rgba(109, 75, 195, 0.18); }
+  .snd__opt input:checked ~ .snd__name { color: var(--p); }
+  .snd__opt input:focus-visible ~ .snd__name { outline: 2px solid var(--p); outline-offset: 2px; border-radius: 3px; }
+  .snd__name { font-weight: 600; font-size: 14.5px; }
+  .snd__note { font-size: 12px; color: var(--muted-2); }
+  .snd__vol { display: flex; align-items: center; gap: 12px; margin: 10px 8px 0; padding-top: 12px; border-top: 1px solid rgba(28, 25, 78, 0.1); font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
+  .snd__vol input { flex: 1; accent-color: var(--p); }
+
+
+  .hdr__cta {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px;
+    background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; transition: background 0.3s;
+  }
+  .hdr__cta:hover { background: var(--p3); }
+  :global(.hdr.on-dark) .hdr__cta { background: #fff; color: var(--ink); }
+
+  .hdr__menu { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-weight: 500; font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; }
+  .burger { display: grid; gap: 5px; width: 22px; }
+  .burger i { height: 2.5px; background: currentColor; border-radius: 2px; transition: transform 0.4s var(--ease); }
+  .hdr__menu:hover .burger i:first-child { transform: translateX(4px); }
+  .hdr__menu:hover .burger i:last-child { transform: translateX(-4px); }
+
+  @media (max-width: 1080px) { .hdr__nav { display: none; } }
+  @media (max-width: 640px) {
+    .snd__panel { position: fixed; top: 70px; left: 12px; right: 12px; width: auto; }
+    .hdr__cta { display: none; }
+    .hdr__sound-t { display: none; }
+    .hdr__menu-t { font-size: 16px; }
+  }
+</style>

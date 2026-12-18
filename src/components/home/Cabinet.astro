@@ -1,0 +1,123 @@
+---
+/** THE TREASURY — honours as medals, wins on stage, mother tongues as stone tablets, field notes,
+ *  a tray of skills, CC0 sculptures on plinths and a running wall of the places I have worked with. */
+import Sticker from '../Sticker.astro';
+import { honours, stage, langs, field, skills, logos } from '../../data/cv';
+import SC from '../../data/sculpt.json';
+import { url } from '../../lib/url';
+const COIN = ['#e9b845', '#c9a55a', '#d4c8f2', '#e5704c', '#2db292', '#b35aa8', '#6d4bc3', '#e9b845'];
+---
+
+<section class="cab section" aria-labelledby="cab-title">
+  <div class="wrap">
+    <div class="cab__head">
+      <span class="eyebrow">08 — The treasury</span>
+      <h2 id="cab-title" class="h2" data-split>Medals, mics <span class="serif">&amp; mother tongues.</span></h2>
+      <p class="lead">Prizes from the essay hall to the chessboard, the languages I live in and the notes I keep from the field.</p>
+      <img class="cab__bust" src={url('img/aph.webp')} alt="" width="600" height="760" loading="lazy" data-parallax="26" />
+    </div>
+
+    <ol class="cab__medals" role="list">
+      {honours.map(([badge, title, note], i) => (
+        <li class="medal" data-reveal style={`--coin:${COIN[i % COIN.length]};--r:${((i % 3) - 1) * 1.6}deg`}>
+          <span class="medal__coin" aria-hidden="true"><span>{badge}</span></span>
+          <b>{title}</b>
+          <span class="muted">{note}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="cab__objects" role="list" aria-label="Objects on the plinths">
+      {SC.map((s, i) => (
+        <figure class="plinth" role="listitem" data-reveal style={`--d:${i * 0.4}s`}>
+          <img src={url(`img/sculpt/${s.key}.webp`)} alt={`${s.title}, ${s.date}`} loading="lazy" data-parallax={String(12 + i * 6)} />
+          <figcaption class="museum-label"><b>{s.title}</b>{s.culture ? `${s.culture}, ` : ''}{s.date}<br />Cleveland Museum of Art · CC0</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="cab__row">
+      <div class="cab__stage">
+        <h3 class="h3">On stage <Sticker name="speech" size={54} rotate={8} /></h3>
+        {stage.map(([k, list]) => (
+          <div class="cab__wins">
+            <p class="eyebrow eyebrow--plain">{k}</p>
+            <ul role="list">{list.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div class="cab__notes" data-reveal>
+        <p class="hand cab__notes-h">field notes, Dholpur &amp; Old Delhi ↓</p>
+        <ol>{field.map((f) => <li>{f}</li>)}</ol>
+      </div>
+    </div>
+
+    <ul class="cab__langs" role="list">
+      {langs.map(([script, name, level, lang]) => (
+        <li data-reveal><span class="cab__script" lang={lang}>{script}</span><b>{name}</b><small class="museum-label">{level}</small></li>
+      ))}
+    </ul>
+
+    <div class="cab__skills">
+      {skills.map(([g, list], i) => (
+        <details open={i === 0}>
+          <summary class="h3">{g}</summary>
+          <p>{list.map((s) => <span class="tag">{s}</span>)}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <div class="cab__logos" aria-label="Places I have worked, written for and studied at">
+    <div class="cab__track">
+      {[0, 1].map((k) => logos.filter(([, n]) => n).map(([key, n]) => <img src={url(`img/l/${key}.webp`)} alt={k ? '' : n} loading="lazy" />))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cab { background: var(--paper); overflow: clip; }
+  .cab__head { position: relative; max-width: 760px; margin-bottom: clamp(40px, 6vw, 80px); }
+  .cab__head .lead { margin-top: 18px; }
+  .cab__bust { position: absolute; right: calc(-1 * min(40vw, 520px)); top: -40px; width: min(30vw, 380px); height: auto; filter: drop-shadow(0 30px 40px rgba(30, 22, 70, 0.25)); pointer-events: none; }
+  .cab__medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; list-style: none; padding: 0; margin: 0; }
+  .medal { position: relative; padding: 26px 22px 24px; border-radius: 26px; background: #fff; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 18px 40px -24px rgba(40, 30, 90, 0.35); rotate: var(--r); transition: rotate 0.4s, translate 0.4s; }
+  .medal:hover { rotate: 0deg; translate: 0 -6px; }
+  .medal b { display: block; margin: 16px 0 6px; font-family: var(--f-display); font-size: 19px; line-height: 1.2; }
+  .medal .muted { font-size: 14px; line-height: 1.45; }
+  .medal__coin { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), var(--coin); box-shadow: inset 0 0 0 5px #fff6, inset 0 -6px 12px #0002, 0 10px 18px -8px #0006; font: 600 15px/1 var(--f-mono); color: var(--ink); text-align: center; animation: coin 5s ease-in-out infinite; position: relative; overflow: hidden; }
+  .medal__coin::after { content: ''; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 40%, #fff9 50%, transparent 60%); translate: -120% 0; animation: shine 4.5s ease-in-out infinite; }
+  @keyframes shine { 60%, 100% { translate: 120% 0; } }
+  .medal:nth-child(2n) .medal__coin { animation-delay: -3s; }
+  @keyframes coin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg) scale(1.05); } }
+  .medal__coin span { display: block; transform: translateZ(1px); }
+  .cab__objects { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: clamp(18px, 3vw, 40px); align-items: end; margin: clamp(60px, 8vw, 120px) 0; }
+  .plinth { margin: 0; display: grid; justify-items: center; gap: 0; }
+  .plinth img { width: 100%; max-width: 230px; height: 220px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 22px 22px rgba(30, 22, 70, 0.28)); animation: bob 6s ease-in-out infinite; animation-delay: var(--d); }
+  .plinth::after { content: ''; order: 2; width: min(100%, 200px); height: 64px; margin-top: -4px; border-radius: 6px 6px 0 0; background: linear-gradient(#efeaf7, #d9d1ec); box-shadow: inset 0 6px 0 #fff; }
+  .plinth figcaption { order: 3; margin-top: 10px; text-align: center; max-width: 220px; }
+  @keyframes bob { 50% { translate: 0 -8px; } }
+  .cab__row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 60px); align-items: start; }
+  .cab__stage .h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .cab__wins { padding: 16px 0; border-top: 1px solid var(--line, #0001); }
+  .cab__wins ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15.5px; }
+  .cab__wins li::before { content: '✦ '; color: var(--p); }
+  .cab__notes { position: relative; padding: 34px 30px 30px 54px; border-radius: 6px; background: #fffdf4 repeating-linear-gradient(transparent 0 31px, #b9c6e8 31px 32px); box-shadow: 0 24px 40px -26px #0006; rotate: 1.2deg; }
+  .cab__notes::before { content: ''; position: absolute; left: 38px; top: 0; bottom: 0; width: 1.5px; background: #e5704c88; }
+  .cab__notes-h { margin: 0 0 6px; font-size: 22px; color: var(--p); }
+  .cab__notes ol { margin: 0; padding-left: 18px; font: 17px/32px var(--f-hand); color: #2a2550; }
+  .cab__langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: clamp(60px, 8vw, 110px) 0 clamp(40px, 6vw, 70px); }
+  .cab__langs li { display: grid; gap: 4px; padding: 22px 18px; border-radius: 120px 120px 18px 18px; background: linear-gradient(160deg, #ece6fa, #d4c8f2); text-align: center; }
+  .cab__script { font-family: 'Noto Serif Devanagari', 'Noto Naskh Arabic', var(--f-display); font-size: clamp(34px, 4vw, 52px); line-height: 1.3; color: var(--ink); }
+  .cab__skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+  .cab__skills details { padding: 18px 20px; border-radius: 20px; background: #fff; }
+  .cab__skills summary { cursor: pointer; font-size: 20px; list-style: none; }
+  .cab__skills p { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+  .cab__logos { margin-top: clamp(60px, 8vw, 110px); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .cab__track { display: flex; gap: clamp(36px, 5vw, 70px); align-items: center; width: max-content; animation: logos 60s linear infinite; }
+  .cab__track img { height: clamp(40px, 5vw, 64px); width: auto; filter: grayscale(1) contrast(1.1); opacity: 0.75; transition: filter 0.3s, opacity 0.3s; }
+  .cab__track img:hover { filter: none; opacity: 1; }
+  @keyframes logos { to { translate: -50% 0; } }
+  @media (max-width: 900px) { .cab__row { grid-template-columns: 1fr; } .cab__bust { position: relative; right: auto; top: auto; display: block; width: 56%; margin: 26px 0 0 auto; } }
+  @media (prefers-reduced-motion: reduce) { .cab__track, .medal__coin, .plinth img { animation: none; } }
+</style>

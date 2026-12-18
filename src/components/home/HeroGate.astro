@@ -1,0 +1,153 @@
+---
+import Button from '../Button.astro';
+import { SITE } from '../../config/site';
+import { BASE, art } from '../../lib/url';
+
+
+---
+
+<section class="hero" data-hero-gate data-base={BASE} aria-labelledby="hero-title">
+  <div class="hero__track">
+    <div class="hero__sticky">
+      <!-- loading / no-WebGL poster -->
+      <div class="hero__poster" aria-hidden="true">
+        <div class="pgate">
+          <div class="pgate__sky">
+            <img class="pgate__art" src={art('starry', 'm')} alt="" width="640" height="507" />
+          </div>
+        </div>
+      </div>
+
+      <canvas class="hero__canvas" aria-hidden="true" data-cursor="drag"></canvas>
+
+      <div class="hero__content wrap" data-hero-fly="0">
+        <span class="pill hero__pill"><span class="dot"></span>{SITE.availability}</span>
+        <h1 id="hero-title" class="hero__h1 balance">
+          Histories <span class="serif">worth stepping into.</span>
+        </h1>
+        <p class="hero__sub">
+          Deeksha Tyagi reads history at Miranda House, University of Delhi, and works between archives, excavations, newsrooms and stages: UNESCO India, the ASI, NYU Abu Dhabi’s Ideas of India and more.
+        </p>
+        <div class="hero__ctas">
+          <Button href="#contact" variant="dark" size="lg" cursor="say hi">Write to me</Button>
+          <Button href="#work" variant="ghost" icon="arrow-down-right">See the work</Button>
+        </div>
+      </div>
+
+      <p class="hero__hint hand" data-hero-fly="0" aria-hidden="true">scroll — the window opens ↓</p>
+      <p class="hero__label museum-label" data-hero-fly="0"><b>The Starry Night</b>Vincent van Gogh, 1889<br />oil on canvas · public domain<br />re-animated for this museum</p>
+      <p class="hero__drag hand" data-hero-fly="0" aria-hidden="true">← drag me</p>
+
+      <div class="hero__inside" data-hero-inside>
+        <span class="eyebrow">Through the window · after Van Gogh</span>
+        <p class="hero__statement balance">
+          <span class="serif">Welcome to the museum.</span><br />Where old stories wake up.
+        </p>
+        <p class="hero__statement-sub pretty">
+          Research, essays, field notes and talks — read slowly, written clearly and made to be remembered.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero__label { position: absolute; right: var(--pad); bottom: 26px; z-index: 3; max-width: 240px; text-align: left; }
+  .pgate__sky .pgate__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 35%; }
+  @media (max-width: 900px) { .hero__label { display: none; } }
+  .hero { position: relative; z-index: 2; }
+  .hero__track { height: 470vh; position: relative; }
+  .hero__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: pan-y; opacity: 0; transition: opacity 0.9s var(--ease); cursor: grab; }
+  .hero.is-ready .hero__canvas { opacity: 1; }
+  .hero.is-dragging .hero__canvas { cursor: grabbing; }
+  .hero.no-webgl .hero__canvas { display: none; }
+
+  /* words */
+  .hero__words { position: absolute; left: 0; right: 0; top: calc(var(--header-h) + 2.5vh); z-index: 1; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
+  .hero__word {
+    font-family: var(--f-display); font-weight: 400; text-transform: uppercase; line-height: 0.8; letter-spacing: -0.02em;
+    font-size: clamp(64px, 9.4vw, 188px); color: var(--ink); will-change: transform;
+  }
+  .hero__word--up { color: var(--p); }
+  .hero__word--gate { color: var(--ink); }
+
+  /* content */
+  .hero__content {
+    position: absolute; left: 0; right: 0; bottom: clamp(22px, 5vh, 56px); z-index: 3;
+    display: grid; gap: 16px; justify-items: start; pointer-events: none;
+  }
+  .hero__content > * { pointer-events: auto; }
+  .hero__pill { margin-bottom: 4px; }
+  .hero__h1 { font-family: var(--f-sans); font-weight: 700; font-size: clamp(34px, 4.6vw, 80px); line-height: 0.98; letter-spacing: -0.04em; max-width: 12ch; }
+  @media (min-width: 901px) {
+    /* the copy sits in the left column, centred beside the frame */
+    .hero__content { top: calc(50% + var(--header-h) * 0.4); bottom: auto; translate: 0 -50%; }
+    .hero__sub { max-width: 40ch; }
+  }
+  .hero__h1 .serif { font-size: 1.14em; color: var(--p2); }
+  .hero__sub { max-width: 44ch; color: var(--muted-2); font-size: clamp(16px, 1.15vw, 19px); }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+  .hero__hint { position: absolute; z-index: 3; right: var(--pad); bottom: 3vh; font-size: clamp(18px, 1.4vw, 22px); color: var(--p2); rotate: -3deg; white-space: nowrap; }
+  .hero__drag { position: absolute; z-index: 3; right: calc(var(--pad) + 1vw); top: 47%; font-size: 22px; color: var(--muted-2); rotate: 6deg; white-space: nowrap; }
+
+  /* inside */
+  .hero__inside {
+    position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; text-align: center; gap: 22px;
+    padding: 0 var(--pad); color: #fff; pointer-events: none; opacity: 0; text-shadow: 0 2px 28px rgba(12, 14, 48, 0.75);
+  }
+  .hero__inside .eyebrow { color: #e4dcff; }
+  .hero__statement { font-family: var(--f-sans); font-weight: 700; font-size: clamp(40px, 7vw, 120px); line-height: 0.95; letter-spacing: -0.045em; }
+  .hero__statement .serif { font-size: 1.1em; color: var(--mustard); }
+  .hero__statement-sub { max-width: 46ch; font-size: clamp(17px, 1.4vw, 22px); color: #eeeaff; }
+  .hero.is-inside .hero__inside { pointer-events: auto; }
+
+  /* poster */
+  .hero__poster { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; transition: opacity 0.8s var(--ease); }
+  .hero.is-ready .hero__poster { opacity: 0; }
+  .pgate {
+    position: absolute; left: 63%; top: 50%; translate: -50% -50%;
+    height: 66vh; aspect-ratio: 2.48 / 3.6; border-radius: 50% 50% 6px 6px / 34.5% 34.5% 6px 6px; padding: 3.4%;
+    background: linear-gradient(135deg, #f3dc95 0%, #c9a14a 22%, #8a6420 40%, #e7c873 58%, #a57a2c 78%, #f1d68a 100%);
+    box-shadow: inset 0 0 0 3px #6b4b16, inset 0 0 0 9px #e9c97a, 0 40px 60px -30px rgba(28, 25, 78, 0.55);
+  }
+  .pgate__sky {
+    position: absolute; inset: 12% 13.5% 12%; overflow: hidden;
+    border-radius: 50% 50% 2px 2px / 29% 29% 2px 2px; background: #1b2a6b;
+    box-shadow: 0 0 0 3px #3a2a0b, inset 0 10px 24px rgba(16, 17, 15, 0.5);
+  }
+  .pgate__sky img { position: absolute; height: auto; }
+
+  @media (max-width: 1100px) and (min-width: 901px) {
+    .hero__word { font-size: 8.4vw; }
+  }
+  @media (max-height: 780px) and (min-width: 901px) {
+    .hero__word { font-size: min(9vw, 17vh); }
+    .hero__sub { display: none; }
+  }
+  @media (max-width: 900px) {
+    .hero__track { height: 400vh; }
+    .hero__words { top: calc(var(--header-h) + 2vh); }
+    .hero__word { font-size: clamp(54px, 18.5vw, 150px); }
+    .hero__word--gate { align-self: flex-end; margin-top: -0.04em; }
+    .pgate { left: 50%; top: 50%; height: auto; width: 64vw; }
+    .hero__content { gap: 12px; }
+    .hero__pill { display: none; }
+    .hero__sub { display: none; }
+    .hero__drag { display: none; }
+    .hero__hint { display: none; }
+    .hero__h1 { font-size: clamp(30px, 8.4vw, 44px); }
+    .hero__ctas { gap: 8px; flex-wrap: nowrap; }
+    .hero__ctas :global(.btn) { font-size: 16px; padding: 7px 7px 7px 18px; gap: 12px; }
+    .hero__ctas :global(.btn__chip) { width: 40px; height: 40px; }
+  }
+
+  /* reduced motion / static: no fly-through, inside statement shown below */
+  .hero.is-static .hero__track { height: auto; }
+  .hero.is-static .hero__sticky { position: relative; }
+  .hero.is-static .hero__inside { position: relative; opacity: 1; background: var(--paper-2); padding: 90px var(--pad); }
+  :global(html:not(.js)) .hero__track { height: auto; }
+  :global(html:not(.js)) .hero__inside { position: relative; opacity: 1; background: var(--paper-2); padding: 90px var(--pad); }
+  :global(html:not(.js)) .hero__sticky { position: relative; height: auto; min-height: 100vh; }
+</style>

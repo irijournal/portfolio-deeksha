@@ -1,0 +1,7 @@
+/* Portfolio additions on top of the shared studio styles */
+.hdr__wm { display: inline-flex; align-items: baseline; gap: 0.32em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.hdr__wm .wm { font-family: var(--f-display); font-weight: 700; font-size: clamp(24px, 2.3vw, 32px); letter-spacing: -0.035em; line-height: 1; }
+.hdr__wm .wm b { color: var(--p); }
+.hdr__wm .wm-s { font-family: var(--f-serif); font-style: italic; font-weight: 400; font-size: clamp(20px, 2vw, 28px); color: var(--p); }
+[id] { scroll-margin-top: 70px; }
+footer .hdr__wm { color: var(--paper); }

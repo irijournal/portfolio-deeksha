@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/familjen-grotesk/wght.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/mansalva/400.css';
+import '../styles/global.css';
+import '../styles/portfolio.css';
+import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
+import famUrl from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Menu from '../components/Menu.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  schema?: Record<string, unknown>[];
+  published?: string;
+  bodyClass?: string;
+  hideFooter?: boolean;
+}
+const { title, description, path, image, noindex, type, schema = [], published, bodyClass = '', hideFooter = false } = Astro.props;
+const ld = schema.length ? schema : undefined;
+---
+
+<!doctype html>
+<html lang="en-IN" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f2fa" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={famUrl} as="font" type="font/woff2" crossorigin />
+    <Seo title={title} description={description} path={path} image={image} noindex={noindex} type={type} schema={ld} published={published} />
+    <script is:inline>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('ug-logo'))document.documentElement.classList.add('logo-seen');else sessionStorage.setItem('ug-logo','1')}catch(e){}</script>
+    {
+      SITE.ga4Id && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga4Id}`} />
+          <script is:inline define:vars={{ id: SITE.ga4Id }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', id);
+          </script>
+        </>
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="gridlines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <Header />
+    <Menu />
+    <main id="main">
+      <slot />
+    </main>
+    {!hideFooter && <Footer />}
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__label"></div></div>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

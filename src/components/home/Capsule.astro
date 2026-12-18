@@ -1,0 +1,177 @@
+---
+/**
+ * "The studio pharmacy": the Upgate capsule from the studio's own Instagram post, made real.
+ * A glass capsule on a night rooftop holds four ingredients (growth, voice, build, identity).
+ * Tick a symptom: its ingredient lights up inside the capsule and the prescription slip fills in.
+ * The slip and its contact link work without WebGL; the 3D lives in src/scripts/capsule.ts.
+ * No prices, ever: the prescription always ends in a demo and a conversation.
+ */
+import Button from '../Button.astro';
+import { SITE } from '../../config/site';
+
+type Ing = 'growth' | 'voice' | 'build' | 'mark';
+const ING: Record<Ing, { name: string; note: string; color: string; side: 1 | -1 }> = {
+  growth: { name: 'Research', note: 'get answers', color: '#f38bb4', side: 1 },
+  voice: { name: 'Voice', note: 'get heard', color: '#c08bff', side: -1 },
+  build: { name: 'Words', note: 'get written', color: '#7ea4ff', side: 1 },
+  mark: { name: 'Story', note: 'get remembered', color: '#a99cff', side: -1 },
+};
+const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; dose: string; does: string }[] = [
+  { id: 'archive', text: 'There’s an archive nobody has read yet', ing: 'growth', service: 'Archival research', slug: 'archives', dose: 'one library at a time', does: 'Libraries, periodicals and old reports, read closely and turned into notes you can use.' },
+  { id: 'field', text: 'We need someone on the ground', ing: 'growth', service: 'Fieldwork & surveys', slug: 'fieldwork', dose: 'village by village', does: 'Voter surveys, oral histories, folk songs and heritage sites, recorded and written up.' },
+  { id: 'brief', text: 'The brief is due on Monday', ing: 'build', service: 'Policy notes & briefs', slug: 'policy', dose: 'clear, sourced, on time', does: 'Research briefs, parliamentary questions, concept notes and constituency profiles.' },
+  { id: 'page', text: 'The page is blank and the deadline is real', ing: 'build', service: 'Essays & scripts', slug: 'writing', dose: '800 words or 30 videos', does: 'Op-eds, long-form essays, video scripts and careful edits, in English and Hindi.' },
+  { id: 'stage', text: 'The event needs a voice', ing: 'voice', service: 'Talks, debate & anchoring', slug: 'talks', dose: 'one mic, no notes', does: 'Paper presentations, panels, debates and anchoring, from Miranda House to Tufts.' },
+  { id: 'hindi', text: 'It’s in Hindi and they read English', ing: 'voice', service: 'Translation', slug: 'translation', dose: 'faithful first, then readable', does: 'English–Hindi translation and validation, as for Project Anuvadini (AICTE).' },
+  { id: 'dusty', text: 'History feels dusty to our readers', ing: 'mark', service: 'Storytelling & heritage', slug: 'heritage', dose: 'one good story, well told', does: 'Heritage walks, information boards, magazines and websites that make the past readable.' },
+];
+---
+
+<section class="cap dark" data-capsule aria-labelledby="cap-title">
+  <canvas class="cap__gl" aria-hidden="true"></canvas>
+  <div class="wrap cap__grid">
+    <div class="cap__head">
+      <span class="eyebrow">07 — The curiosity pharmacy</span>
+      <h2 id="cap-title" class="h2" data-split>Tell me where <span class="serif">it hurts.</span></h2>
+      <p class="lead">Tick what your project needs, watch the right ingredient light up inside the capsule, and take the prescription straight to my inbox.</p>
+    </div>
+
+    <fieldset class="cap__chips">
+      <legend class="museum-label">Symptoms · tick all that apply</legend>
+      {SYM.map((s) => (
+        <label class="chip" style={`--c:${ING[s.ing].color}`}>
+          <input type="checkbox" value={s.id} data-symptom data-ing={s.ing} data-slug={s.slug} data-text={s.text} />
+          <span class="chip__box" aria-hidden="true"></span>
+          <span>{s.text}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    <div class="cap__stage" data-capsule-stage>
+      {(Object.keys(ING) as Ing[]).map((k) => (
+        <span class="cap__tag" data-tag={k} data-side={ING[k].side} style={`--c:${ING[k].color}`} aria-hidden="true">
+          {ING[k].name}<em>{ING[k].note}</em>
+        </span>
+      ))}
+      <span class="cap__hint hand" aria-hidden="true">← drag to spin →</span>
+    </div>
+
+    <aside class="cap__rx" aria-label="Your prescription">
+      <div class="rx">
+        <div class="rx__head">
+          <span class="rx__mark" aria-hidden="true">R<sub>x</sub></span>
+          <div><b>Deeksha Tyagi</b><span>Curiosity pharmacy</span></div>
+        </div>
+        <span class="rx__stamp" aria-hidden="true">Read<br />with<br />care</span>
+        <dl class="rx__meta">
+          <div><dt>Patient</dt><dd>your project</dd></div>
+          <div><dt>Date</dt><dd data-rx-date>today</dd></div>
+        </dl>
+        <ol class="rx__list" aria-live="polite">
+          <li class="rx__empty" data-rx-empty>Tick a symptom and the prescription writes itself.</li>
+          {SYM.map((s) => (
+            <li class="rx__item" data-rx={s.id} hidden>
+              <b>{s.service}</b>
+              <span class="rx__dose hand">{s.dose}</span>
+              <small>{s.does}</small>
+            </li>
+          ))}
+        </ol>
+        <p class="rx__price">Next <span class="hand">a short email, then a call.</span></p>
+        <Button href={`mailto:${SITE.email}`} variant="dark" data-rx-cta cursor="write">Email the prescription</Button>
+        <p class="rx__fine">Not actual medicine. Every project is a different patient, so it always starts with a conversation. <span class="hand">— Deeksha</span></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .cap { position: relative; isolation: isolate; overflow: clip; background: #0b0b28; }
+  .cap__gl { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; margin-bottom: -100lvh; z-index: 0; pointer-events: none; }
+  .cap__grid {
+    position: relative; z-index: 1; display: grid; align-items: start;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.22fr) minmax(0, 0.86fr);
+    grid-template-areas: 'head stage rx' 'chips stage rx';
+    gap: 30px clamp(24px, 3vw, 48px);
+    padding-block: clamp(84px, 9vw, 140px) clamp(70px, 8vw, 120px);
+  }
+  .cap__head { grid-area: head; display: grid; gap: 18px; }
+  .cap .h2 { font-size: clamp(38px, 4.2vw, 68px); }
+  .cap .lead { font-size: clamp(16px, 1.15vw, 19px); }
+  .cap__chips { grid-area: chips; border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
+  .cap__chips legend { float: left; width: 100%; margin-bottom: 6px; color: var(--on-ink-muted); }
+  .chip {
+    --c: #8f86e8; position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 11px;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(14, 13, 48, 0.55);
+    color: #eeeaff; font-size: 15px; line-height: 1.25; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: background 0.3s, border-color 0.3s, transform 0.35s var(--ease-out);
+  }
+  .chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .chip:hover { border-color: rgba(255, 255, 255, 0.34); transform: translateY(-2px); }
+  .chip__box { flex: none; width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--c); display: grid; place-items: center; transition: background 0.25s; }
+  .chip__box::after { content: ''; width: 8px; height: 4px; border-left: 2px solid #15133a; border-bottom: 2px solid #15133a; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform 0.3s var(--ease-out); }
+  .chip:has(input:checked) { background: color-mix(in srgb, var(--c) 24%, rgba(14, 13, 48, 0.6)); border-color: var(--c); }
+  .chip:has(input:checked) .chip__box { background: var(--c); }
+  .chip:has(input:checked) .chip__box::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--mustard); outline-offset: 3px; }
+
+  .cap__stage { grid-area: stage; position: relative; min-height: min(84vh, 800px); touch-action: pan-y; cursor: grab; }
+  .cap__stage:active { cursor: grabbing; }
+  .cap__tag {
+    position: absolute; left: 0; top: 0; display: grid; gap: 3px; padding-left: 30px; white-space: nowrap; pointer-events: none;
+    font: 500 10.5px/1.2 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #c9cdf6; opacity: 0;
+    transition: opacity 0.5s, color 0.3s;
+  }
+  .cap__tag::before { content: ''; position: absolute; left: 0; top: 7px; width: 24px; border-top: 1px dashed currentColor; opacity: 0.8; }
+  .cap__tag[data-side='-1'] { padding: 0 30px 0 0; text-align: right; }
+  .cap__tag[data-side='-1']::before { left: auto; right: 0; }
+  .cap__tag em { font: 400 16px/1 var(--f-hand); font-style: normal; letter-spacing: 0; text-transform: none; color: #fff; }
+  .cap__stage.is-placed .cap__tag { opacity: 0.72; }
+  .cap__stage.is-placed .cap__tag.is-on { opacity: 1; color: var(--c); }
+  .cap__hint { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; color: var(--on-ink-muted); font-size: 17px; opacity: 0; transition: opacity 0.6s; }
+  .cap__stage.is-placed .cap__hint { opacity: 0.85; }
+
+  .cap__rx { grid-area: rx; align-self: center; }
+  .rx { position: relative; background: #fbf7ee; color: var(--ink); border-radius: 4px; padding: 24px 22px 20px; rotate: 1.2deg; box-shadow: 0 40px 70px -34px rgba(0, 0, 0, 0.85), inset 0 3px 0 -1px rgba(28, 25, 78, 0.05); }
+  .rx::before { content: ''; position: absolute; left: 14px; right: 14px; top: 9px; border-top: 1.5px dashed rgba(28, 25, 78, 0.18); }
+  .rx [hidden] { display: none !important; }
+  .rx__head { display: flex; gap: 12px; align-items: center; padding: 6px 0 14px; border-bottom: 1px solid rgba(28, 25, 78, 0.14); }
+  .rx__mark { font: italic 400 52px/0.8 var(--f-display); color: var(--coral); }
+  .rx__mark sub { font-size: 0.5em; vertical-align: -0.05em; }
+  .rx__head b { display: block; font: 600 16px/1.2 var(--f-sans); }
+  .rx__head div span { font: 400 10px/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .rx__stamp {
+    position: absolute; top: 18px; right: 14px; width: 78px; height: 78px; border: 2px solid var(--coral); border-radius: 50%;
+    display: grid; place-items: center; text-align: center; font: 700 10px/1.2 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--coral); opacity: 0; rotate: -14deg; scale: 1.5; transition: opacity 0.3s, scale 0.5s var(--ease-out);
+  }
+  .cap.has-rx .rx__stamp { opacity: 0.85; scale: 1; }
+  .rx__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 12px; font: 400 10px/1.4 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .rx__meta dd { margin: 3px 0 0; font: 400 18px/1.1 var(--f-hand); letter-spacing: 0; text-transform: none; color: var(--p); }
+  .rx__list { list-style: none; counter-reset: rx; margin: 0; padding: 4px 0 0; display: grid; gap: 14px; min-height: 96px; }
+  .rx__item { counter-increment: rx; display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; row-gap: 1px; animation: rx-in 0.55s var(--ease-out) both; }
+  .rx__item::before { content: counter(rx) '.'; grid-row: span 3; font: 500 12px/1.9 var(--f-mono); color: var(--muted); }
+  .rx__item b { font: 500 19px/1.2 var(--f-display); }
+  .rx__dose { color: var(--p); font-size: 16px; line-height: 1.25; }
+  .rx__item small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .rx__empty { padding: 16px 0; font: italic 400 18px/1.4 var(--f-display); color: var(--muted); }
+  .rx__price { margin: 16px 0 14px; padding-top: 12px; border-top: 1px dashed rgba(28, 25, 78, 0.22); font: 500 10px/1.4 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .rx__price .hand { display: block; margin-top: 2px; font-size: 19px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .rx__fine { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .rx__fine .hand { display: block; margin-top: 6px; font-size: 18px; color: var(--ink); text-align: right; }
+  @keyframes rx-in { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (max-width: 1100px) {
+    .cap__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'head head' 'chips stage' 'rx stage'; }
+    .cap__stage { min-height: 720px; }
+  }
+  @media (max-width: 760px) {
+    .cap__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'stage' 'chips' 'rx'; }
+    .cap__stage { min-height: 0; height: min(68svh, 560px); }
+    .chip { font-size: 14px; }
+    .rx { rotate: 0deg; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rx__item { animation: none; }
+  }
+</style>

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 
 // CDN_LIBS=1 loads GSAP and Lenis from jsDelivr instead of bundling them (used for the standalone preview copy).
 const J = 'https://cdn.jsdelivr.net/npm/';
@@ -12,5 +13,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   outDir: process.env.OUT_DIR || './dist',
   build: { assets: process.env.ASSETS_DIR || '_astro' },
-  vite: { build: { rollupOptions: cdn } },
+  trailingSlash: 'always',
+  integrations: [react()],
+  vite: { build: { rollupOptions: cdn, chunkSizeWarningLimit: 900 } },
 });

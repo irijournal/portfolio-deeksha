@@ -1,0 +1,103 @@
+---
+import Icon from './Icon.astro';
+import Sticker from './Sticker.astro';
+import { SITE } from '../config/site';
+import { url } from '../lib/url';
+
+const items = [
+  { label: 'Home', href: '#top', emoji: 'door' },
+  { label: 'Work', href: '#work', emoji: 'compass' },
+  { label: 'Writing', href: '#writing', emoji: 'pencil' },
+  { label: 'Talks & films', href: '#talks', emoji: 'megaphone' },
+  { label: 'Learning', href: '#learning', emoji: 'grad-cap' },
+  { label: 'The treasury', href: '#cabinet', emoji: 'medal' },
+  { label: 'Contact', href: '#contact', emoji: 'envelope' },
+];
+const socials = Object.entries(SITE.socials).filter(([, v]) => v);
+---
+
+<div class="menu dark" id="menu" data-menu role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu__bg" aria-hidden="true"></div>
+  <div class="menu__in wrap">
+    <div class="menu__top">
+      <span class="eyebrow">Navigate</span>
+      <button class="menu__close" type="button" data-menu-close>
+        Close <Icon name="x" size={18} />
+      </button>
+    </div>
+
+    <div class="menu__grid">
+      <nav aria-label="Menu">
+        <ul role="list" class="menu__list">
+          {
+            items.map((it, i) => (
+              <li class="menu__item">
+                <a href={url(it.href)} class="menu__link" data-menu-link>
+                  <span class="menu__n">0{i + 1}</span>
+                  <span class="menu__label">{it.label}</span>
+                  <Sticker name={it.emoji} size={74} rotate={i % 2 ? 8 : -8} class="menu__sticker" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <aside class="menu__side">
+        
+        <div class="menu__contact">
+          <span class="eyebrow eyebrow--plain">Say hello</span>
+          <a href={`mailto:${SITE.email}`} class="menu__mail link-u">{SITE.email}</a>
+          {SITE.whatsapp && <a href={`https://wa.me/${SITE.whatsapp}`} class="link-arrow" target="_blank" rel="noopener">WhatsApp <Icon name="arrow-up-right" size={16} /></a>}
+          <p class="muted">Based in India · {SITE.timezone} · replies {SITE.replyPromise}</p>
+        </div>
+        {
+          socials.length > 0 && (
+            <div class="menu__socials">
+              {socials.map(([k, v]) => (
+                <a href={v} target="_blank" rel="noopener" class="pill pill--dark">{k}</a>
+              ))}
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</div>
+
+<style>
+  .menu { position: fixed; inset: 0; z-index: 120; overflow-y: auto; overscroll-behavior: contain; }
+  .menu[hidden] { display: none; }
+  .menu__bg { position: fixed; inset: 0; background: radial-gradient(120% 80% at 85% 10%, #26225f 0%, var(--ink-2) 55%); }
+  .menu__in { position: relative; min-height: 100%; display: flex; flex-direction: column; padding-top: 26px; padding-bottom: 40px; }
+  .menu__top { display: flex; justify-content: space-between; align-items: center; height: 50px; }
+  .menu__close { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-weight: 500; text-transform: uppercase; font-size: 18px; }
+  .menu__grid { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(30px, 5vw, 90px); align-items: center; padding: clamp(20px, 5vh, 60px) 0; }
+  .menu__list { display: grid; }
+  .menu__link {
+    position: relative; display: flex; align-items: baseline; gap: 18px; padding: 6px 0;
+    font-family: var(--f-display); font-weight: 400; text-transform: none;
+    font-size: clamp(40px, 7.4vh, 92px); line-height: 1; letter-spacing: -0.01em; color: var(--p-xlight);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .menu__label { display: inline-block; transition: transform 0.5s var(--ease-out), color 0.3s; }
+  .menu__n { font-size: 13px; letter-spacing: 0.12em; color: var(--p-light); opacity: 0.7; transform: translateY(-1.6em); }
+  .menu__link:hover .menu__label { transform: translateX(18px); color: var(--mustard); }
+  .menu__link :global(.menu__sticker) { position: absolute; right: 0; top: 50%; translate: 0 -50%; opacity: 0; scale: 0.4; transition: opacity 0.35s, scale 0.5s var(--ease-out); }
+  .menu__link:hover :global(.menu__sticker) { opacity: 1; scale: 1; }
+  .menu__side { display: grid; gap: 28px; align-content: center; }
+  .menu__audit {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px;
+    border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-dark); transition: background 0.3s;
+  }
+  .menu__audit:hover { background: rgba(255, 255, 255, 0.09); }
+  .menu__audit strong { display: block; font-size: 19px; margin-bottom: 2px; }
+  .menu__audit .muted { font-size: 15px; }
+  .menu__contact { display: grid; gap: 10px; justify-items: start; }
+  .menu__mail { font-size: clamp(20px, 2vw, 28px); font-weight: 700; }
+  .menu__socials { display: flex; flex-wrap: wrap; gap: 8px; text-transform: capitalize; }
+  @media (max-width: 900px) {
+    .menu__grid { grid-template-columns: 1fr; align-items: start; }
+    .menu__link { font-size: clamp(36px, 11vw, 64px); }
+  }
+</style>

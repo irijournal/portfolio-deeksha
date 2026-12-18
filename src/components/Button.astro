@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  href?: string;
+  variant?: 'soft' | 'dark' | 'white' | 'ghost';
+  size?: 'md' | 'lg';
+  icon?: string;
+  class?: string;
+  type?: 'button' | 'submit';
+  external?: boolean;
+  cursor?: string;
+  [key: string]: unknown;
+}
+const { href, variant = 'soft', size = 'md', icon = 'arrow-up-right', class: cls = '', type = 'button', external, cursor, ...rest } = Astro.props;
+const classes = ['btn', variant !== 'soft' && `btn--${variant}`, size === 'lg' && 'btn--lg', cls];
+const link = href ? url(href) : undefined;
+---
+
+{
+  link ? (
+    <a href={link} class:list={classes} data-magnetic data-cursor={cursor} {...(external ? { target: '_blank', rel: 'noopener' } : {})} {...rest}>
+      <span><slot /></span>
+      <span class="btn__chip"><Icon name={icon} size={18} /></span>
+    </a>
+  ) : (
+    <button type={type} class:list={classes} data-magnetic data-cursor={cursor} {...rest}>
+      <span><slot /></span>
+      <span class="btn__chip"><Icon name={icon} size={18} /></span>
+    </button>
+  )
+}

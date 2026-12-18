@@ -1,0 +1,27 @@
+---
+import { emoji } from '../lib/url';
+interface Props {
+  name: string;
+  size?: number;
+  rotate?: number;
+  outline?: boolean;
+  class?: string;
+  alt?: string;
+  eager?: boolean;
+  [key: string]: unknown;
+}
+const { name, size = 72, rotate = -6, outline = true, class: cls = '', alt = '', eager = false, ...rest } = Astro.props;
+---
+
+<img
+  src={emoji(name)}
+  alt={alt}
+  width="256"
+  height="256"
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  draggable="false"
+  class:list={['sticker', !outline && 'no-outline', cls]}
+  style={`--s:${size}px;--r:${rotate}deg`}
+  {...rest}
+/>
