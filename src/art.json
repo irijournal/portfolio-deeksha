@@ -1,0 +1,142 @@
+[
+ {
+  "key": "starry",
+  "title": "The Starry Night",
+  "artist": "Vincent van Gogh",
+  "year": "1889",
+  "medium": "Oil on canvas",
+  "place": "Museum of Modern Art, New York",
+  "w": 640,
+  "h": 507
+ },
+ {
+  "key": "wave",
+  "title": "Under the Wave off Kanagawa",
+  "artist": "Katsushika Hokusai",
+  "year": "c. 1830–32",
+  "medium": "Woodblock print",
+  "place": "Many impressions, e.g. The Met, New York",
+  "w": 640,
+  "h": 430
+ },
+ {
+  "key": "pearl",
+  "title": "Girl with a Pearl Earring",
+  "artist": "Johannes Vermeer",
+  "year": "c. 1665",
+  "medium": "Oil on canvas",
+  "place": "Mauritshuis, The Hague",
+  "w": 540,
+  "h": 640
+ },
+ {
+  "key": "lilies",
+  "title": "Water Lilies",
+  "artist": "Claude Monet",
+  "year": "1906",
+  "medium": "Oil on canvas",
+  "place": "Art Institute of Chicago",
+  "w": 640,
+  "h": 615
+ },
+ {
+  "key": "almond",
+  "title": "Almond Blossom",
+  "artist": "Vincent van Gogh",
+  "year": "1890",
+  "medium": "Oil on canvas",
+  "place": "Van Gogh Museum, Amsterdam",
+  "w": 640,
+  "h": 506
+ },
+ {
+  "key": "hare",
+  "title": "Young Hare",
+  "artist": "Albrecht Dürer",
+  "year": "1502",
+  "medium": "Watercolour and gouache",
+  "place": "Albertina, Vienna",
+  "w": 579,
+  "h": 640
+ },
+ {
+  "key": "mondrian",
+  "title": "Composition II in Red, Blue and Yellow",
+  "artist": "Piet Mondrian",
+  "year": "1930",
+  "medium": "Oil on canvas",
+  "place": "Kunsthaus Zürich",
+  "w": 631,
+  "h": 640
+ },
+ {
+  "key": "sunflowers",
+  "title": "Sunflowers",
+  "artist": "Vincent van Gogh",
+  "year": "1888",
+  "medium": "Oil on canvas",
+  "place": "National Gallery, London",
+  "w": 507,
+  "h": 640
+ },
+ {
+  "key": "redfuji",
+  "title": "Fine Wind, Clear Morning (Red Fuji)",
+  "artist": "Katsushika Hokusai",
+  "year": "c. 1830–32",
+  "medium": "Woodblock print",
+  "place": "Many impressions, e.g. The Met, New York",
+  "w": 640,
+  "h": 427
+ },
+ {
+  "key": "melencolia",
+  "title": "Melencolia I",
+  "artist": "Albrecht Dürer",
+  "year": "1514",
+  "medium": "Engraving",
+  "place": "Many impressions, e.g. The Met, New York",
+  "w": 504,
+  "h": 640
+ },
+ {
+  "key": "babel",
+  "title": "The Tower of Babel",
+  "artist": "Pieter Bruegel the Elder",
+  "year": "1563",
+  "medium": "Oil on panel",
+  "place": "Kunsthistorisches Museum, Vienna",
+  "w": 640,
+  "h": 468
+ },
+ {
+  "key": "kandinsky",
+  "title": "Composition VIII",
+  "artist": "Wassily Kandinsky",
+  "year": "1923",
+  "medium": "Oil on canvas",
+  "place": "Solomon R. Guggenheim Museum, New York",
+  "w": 640,
+  "h": 443
+ },
+ {
+  "key": "haeckel",
+  "title": "Discomedusae, plate 8",
+  "artist": "Ernst Haeckel",
+  "year": "1904",
+  "medium": "Lithograph, Kunstformen der Natur",
+  "place": "Published in Leipzig",
+  "w": 446,
+  "h": 640
+ },
+ {
+  "key": "ravivarma",
+  "title": "There Comes Papa",
+  "artist": "Raja Ravi Varma",
+  "year": "1893",
+  "medium": "Oil on canvas",
+  "place": "India",
+  "w": 409,
+  "h": 640
+ }
+]

@@ -1,0 +1,348 @@
+---
+/**
+ * The Museum of Deeksha Tyagi: a portfolio arranged as a museum. Nine rooms joined by doorways,
+ * objects on plinths, labels on the walls. Everything comes from her CV; the phone number and
+ * street address are left out on purpose.
+ */
+import '../styles/museum.css';
+import Door from '../components/Door.astro';
+import { MAIL, LINKEDIN, work, edu, honours, stage, arts, talks, field, langs, skills, logos, stats, URLS, SCREEN, WORK_LOGO, MEDAL } from '../data';
+import ART from '../art.json';
+import CR from '../credits.json';
+
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const img = (p: string) => `${B}img/${p}`;
+const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const ROOMS = [
+  { id: 'foyer', n: 0, name: 'The Foyer', sub: '', wall: '#E2E2E0', ink: '#0E2931', acc: '#2550D0' },
+  { id: 'learning', n: 1, name: 'The Hall of Learning', sub: 'Degrees, fellowships and certificates', wall: '#E6F1FA', ink: '#0E2931', acc: '#5798D7' },
+  { id: 'gallery', n: 2, name: 'The Long Gallery', sub: 'Research, work and leadership', wall: '#12484C', ink: '#E2E2E0', acc: '#B9C255' },
+  { id: 'reading', n: 3, name: 'The Reading Room', sub: 'Books, bylines and films', wall: '#B9C255', ink: '#0E2931', acc: '#861211' },
+  { id: 'voices', n: 4, name: 'The Hall of Voices', sub: 'Papers, panels and debates', wall: '#2550D0', ink: '#F4F7FF', acc: '#F2D57E' },
+  { id: 'field', n: 5, name: 'The Field Room', sub: 'Dholpur, Braj and the Chambal', wall: '#DDE4C3', ink: '#24361A', acc: '#861211' },
+  { id: 'treasury', n: 6, name: 'The Treasury', sub: 'Honours and prizes', wall: '#0E2931', ink: '#E2E2E0', acc: '#C9A55A' },
+  { id: 'tongues', n: 7, name: 'Tongues & Tools', sub: 'Languages, scripts and skills', wall: '#F2D57E', ink: '#0E2931', acc: '#2B7574' },
+  { id: 'salon', n: 8, name: 'The Salon', sub: 'The painting wall', wall: '#861211', ink: '#F6EEE6', acc: '#E8CF8A' },
+  { id: 'exit', n: 9, name: 'The Visitor Book', sub: 'Partners, postcards and the way out', wall: '#E2E2E0', ink: '#0E2931', acc: '#2550D0' },
+];
+const R = Object.fromEntries(ROOMS.map((r, i) => [r.id, { ...r, prev: ROOMS[i - 1]?.wall ?? r.wall }]));
+const room = (id: string) => ({ id, 'data-room': `Room ${roman[R[id].n]} · ${R[id].name}`, style: `--wall:${R[id].wall};--ink:${R[id].ink};--acc:${R[id].acc};--prev:${R[id].prev}` });
+const door = (id: string) => ({ n: roman[R[id].n], name: R[id].name, sub: R[id].sub });
+const wings = [
+  ['Research', 'Wing A', 'Archives, excavations, libraries and think tanks.'],
+  ['Work', 'Wing B', 'Consulting, translation, scripts, judging and a studio.'],
+  ['Leadership', 'Wing C', 'Programmes, societies, a fest and a magazine.'],
+];
+const initials = (s: string) => s.replace(/[^A-Za-z ]/g, ' ').split(' ').filter((w) => w.length > 2 || /^[A-Z]+$/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const credit = (k: keyof typeof CR) => `${CR[k].creator ? CR[k].creator.replace(/ \(.*$/, '') + ', ' : ''}${CR[k].date}`;
+const tilt = [-2.2, 1.6, -1, 2.4, -1.6, 0.8];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Museum of Deeksha Tyagi · historian, researcher, writer</title>
+    <meta name="description" content="Deeksha Tyagi: history student and researcher at Miranda House, University of Delhi. Research, writing, talks, fieldwork and honours, arranged as a museum." />
+    <meta property="og:title" content="The Museum of Deeksha Tyagi" />
+    <meta property="og:description" content="Nine rooms: learning, research, writing, talks, fieldwork, honours, languages and a painting wall." />
+    <meta name="theme-color" content="#0E2931" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2931'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23E2E2E0' text-anchor='middle'%3EDT%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cinzel:wght@400..900&family=Gluten:wght@400..800&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:ital,wght@0,300..900;1,300..700&family=Noto+Naskh+Arabic:wght@500&family=Noto+Serif+Devanagari:wght@500;700&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#learning">Skip to the first room</a>
+    <header class="hud">
+      <a class="hud__mark" href="#foyer" aria-label="Back to the foyer">DT</a>
+      <p class="hud__room" aria-live="polite"><span>Now in </span><b data-hud-room>The Foyer</b></p>
+      <button class="hud__map" type="button" data-map-open aria-controls="plan" aria-expanded="false">Museum map</button>
+    </header>
+
+    <div class="plan" id="plan" role="dialog" aria-modal="true" aria-label="Museum map" hidden>
+      <div class="plan__box">
+        <div class="plan__head">
+          <div><p class="eyebrow">Gallery guide</p><h2>Museum map</h2></div>
+          <button class="plan__close" type="button" data-map-close>Close <span aria-hidden="true">×</span></button>
+        </div>
+        <nav class="plan__grid" aria-label="Rooms">
+          {ROOMS.map((r) => (
+            <a href={`#${r.id}`} class={r.id === 'gallery' || r.id === 'salon' ? 'wide' : ''} style={`--c:${r.wall};--k:${r.ink}`}>
+              <span>{r.n ? `Room ${roman[r.n]}` : 'Entrance'}</span><b>{r.name}</b>
+            </a>
+          ))}
+        </nav>
+        <p class="plan__foot">Nine rooms. Free entry. Take your time.</p>
+      </div>
+    </div>
+
+    <main>
+      <section class="foyer" id="foyer" data-room="The Foyer">
+        <picture class="foyer__sky">
+          <source media="(max-width: 700px)" srcset={img('sky-p.webp')} />
+          <img src={img('sky-l.webp')} alt="" fetchpriority="high" />
+        </picture>
+        <div class="foyer__grid">
+          <div class="foyer__copy">
+            <p class="foyer__kicker">The Museum of</p>
+            <h1 class="foyer__name" data-name><span>deeksha</span><span>tyagi<i>.</i></span></h1>
+            <p class="foyer__role">Historian in the making. Researcher, writer and consultant, reading History with Research at Miranda House, University of Delhi.</p>
+            <div class="foyer__cta">
+              <a class="btn" href="#learning">Begin the tour <span aria-hidden="true">↓</span></a>
+              <button class="btn btn--ghost" type="button" data-map-open>Open the museum map</button>
+            </div>
+          </div>
+          <figure class="foyer__bust">
+            <div class="bust"><img src={img('aph.webp')} alt="Marble head of Aphrodite" width="833" height="1100" /></div>
+            <div class="plinth plinth--hero"><span>Exhibit 00</span></div>
+            <figcaption class="label label--card"><b>Head of Aphrodite</b>{credit('aph')}. The Cleveland Museum of Art, CC0. Standing in for the curator.</figcaption>
+          </figure>
+        </div>
+        <p class="ticket"><b>Admit one</b><span>Free entry · nine rooms · open all hours</span><small>No. 0001</small></p>
+      </section>
+
+      <section class="statement" data-room="The Foyer">
+        <div class="wrap statement__grid">
+          <div>
+            <p class="eyebrow">Curator’s statement</p>
+            <p class="statement__text" data-rise>History student and interdisciplinary researcher, drawn to <mark>Indian intellectual history</mark>, <mark>political thought</mark> and <mark>cultural heritage</mark>. Textual, archival and field research; published essays, conference papers and a monograph under publication. Also at work in public policy research and heritage documentation.</p>
+            <p class="statement__int" data-rise><b>Research interests</b> Indian nationalism and political thought · theories of history and historiography · Sri Aurobindo · oral history and cultural heritage</p>
+          </div>
+          <figure class="framed" data-rise>
+            <div class="framed__img"><img src={img('scholar.webp')} alt="A scholar reclines on a rock, watching clouds rise over the mountains" width="1400" height="1162" loading="lazy" /></div>
+            <figcaption class="label"><b>{CR.scholar.title}</b>{credit('scholar')}. The Cleveland Museum of Art, CC0.</figcaption>
+          </figure>
+        </div>
+        <ul class="wrap facts">
+          {stats.map(([n, s, t]) => <li><b><span data-count={n}>{n}</span>{s}</b><span>{t}</span></li>)}
+        </ul>
+      </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__in">{[0, 1].map(() => <span>Now showing · A historian in the making · Nine rooms · Free entry · Labels on every wall · Mind the plinths ·&nbsp;</span>)}</div>
+      </div>
+
+      <section class="room" {...room('learning')}>
+        <Door {...door('learning')} />
+        <div class="wrap room__body">
+          <h3 class="room__h">nine objects <em>from a long education</em></h3>
+          <p class="wall-text" data-rise>From Patna to Delhi to Virginia. Each object sits on its own plinth, labelled the way a museum would: what it is, where it comes from, and when.</p>
+          <div class="plinths">
+            {edu.map((e, i) => (
+              <figure class="exhibit" style={`--h:${[150, 196, 168, 214, 180][i % 5]}px`}>
+                <div class="vitrine">{e[3] ? <img src={img(`l/${e[3]}.webp`)} alt="" loading="lazy" /> : <span class="medal">{MEDAL[i]}</span>}</div>
+                <figcaption class="plinth"><span>Object 1.{String(i + 1).padStart(2, '0')}</span><b>{e[1]}</b>{e[2]}<i>{e[0]}</i></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('gallery')}>
+        <Door {...door('gallery')} />
+        <div class="gallery" data-hscroll>
+          <div class="gallery__track">
+            <div class="gallery__intro">
+              <p class="eyebrow">Eighteen exhibits, three wings</p>
+              <h3 class="room__h">every post, <em>hung on the wall</em></h3>
+              <p>Internships, jobs and leadership roles, each with its museum label. Keep scrolling to walk the corridor.</p>
+            </div>
+            {wings.map(([w, wing, blurb]) => (
+              <>
+                <article class="wing"><p class="wing__no">{wing}</p><h4>{w}</h4><p>{blurb}</p></article>
+                {work.filter((x) => x.tag.startsWith(w)).map((x, i) => (
+                  <figure class={`piece piece--${i % 3}`}>
+                    <div class="piece__frame" data-tilt>
+                      <div class="piece__canvas">
+                        {WORK_LOGO[x.title] ? <img src={img(`l/${WORK_LOGO[x.title]}.webp`)} alt="" loading="lazy" /> : <span class="medal medal--lg">{initials(x.title)}</span>}
+                        <p class="piece__org">{x.title}</p>
+                      </div>
+                    </div>
+                    <figcaption class="label label--wall"><i>{x.tag.replace(' · ', ' · ')}</i><b>{x.line}</b>{x.desc}</figcaption>
+                  </figure>
+                ))}
+              </>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('reading')}>
+        <Door {...door('reading')} />
+        <div class="wrap room__body">
+          <h3 class="room__h">two books <em>under glass</em></h3>
+          <div class="books">
+            <figure class="tome">
+              <div class="tome__book" data-tilt><div class="tome__cover"><small>Monograph</small><b>Gitanjali Through the Lens of Sri Aurobindo</b><span>Deeksha Tyagi</span></div></div>
+              <figcaption class="plinth plinth--wide"><span>Object 3.01 · under publication</span><b>Gitanjali Through the Lens of Sri Aurobindo</b>A monograph reading Tagore’s Gitanjali through Sri Aurobindo’s poetics, written at the Sri Aurobindo Centre for Advanced Research, Pondicherry, under Dr Ananda Reddy.</figcaption>
+            </figure>
+            <figure class="tome tome--hi">
+              <div class="tome__book" data-tilt><div class="tome__cover"><small>Hindi poetry</small><b lang="hi">मेरे तटबंध</b><span>Deeksha Tyagi</span></div></div>
+              <figcaption class="plinth plinth--wide"><span>Object 3.02 · under publication</span><b>Mere Tatbandh <span lang="hi">(मेरे तटबंध)</span></b>A collection of Hindi poems, supported by a Rajasthan Sahitya Akademi grant under the Manuscript Publication Scheme 2025–26.</figcaption>
+            </figure>
+          </div>
+
+          <h3 class="room__h">the clippings <em>wall</em></h3>
+          <p class="wall-text" data-rise>Seventeen essays for national papers and magazines, on history, heritage, policy and literature. Pinned ones with a link open the original page.</p>
+          <div class="clips">
+            {arts.map(([pub, title, date, logo], i) => {
+              const u = URLS[title];
+              return (
+                <article class="clip" style={`--r:${tilt[i % 6]}deg`}>
+                  <span class="clip__pin" aria-hidden="true"></span>
+                  <p class="clip__mast">{logo ? <img src={img(`l/${logo}.webp`)} alt={pub} loading="lazy" /> : <span>{pub}</span>}</p>
+                  <h4>{title}</h4>
+                  <p class="clip__foot"><span>{date}</span>{u ? <a href={u} target="_blank" rel="noopener">Read it <span aria-hidden="true">↗</span></a> : <em class="stamp">In print</em>}</p>
+                </article>
+              );
+            })}
+          </div>
+
+          <h3 class="room__h">the screening <em>room</em></h3>
+          <p class="wall-text" data-rise>At Prachyam: thirty-plus history films researched and scripted, and interviews with Meenakshi Jain, J. Sai Deepak and Narendra Nath Dubey. A few to watch:</p>
+          <div class="reels">
+            {SCREEN.map((s, i) => (
+              <a class="reel" href={s.url} target="_blank" rel="noopener"><span class="reel__no">Reel {i + 1} · {s.where}</span><b>{s.title}</b><span class="reel__play">Watch <span aria-hidden="true">▶</span></span></a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('voices')}>
+        <Door {...door('voices')} />
+        <div class="wrap room__body">
+          <p class="eyebrow eyebrow--acc">Audio guide · ten stops</p>
+          <h3 class="room__h">papers, panels <em>and a podium</em></h3>
+          <ol class="stops">
+            {talks.map(([d, place, title, ev], i) => (
+              <li class="stop">
+                <span class="stop__key" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <p class="stop__meta">{d} · {place}</p>
+                  <h4>{title}</h4>
+                  <p>{ev}</p>
+                  <span class="wave" aria-hidden="true">{Array.from({ length: 16 }, (_, j) => <i style={`--d:${(j * 0.07).toFixed(2)}s`}></i>)}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="podium">
+            <h3 class="room__h room__h--sm">on stage</h3>
+            <div class="podium__grid">
+              {stage.map(([k, items]) => (
+                <div><p class="eyebrow eyebrow--acc">{k}</p><ul>{items.map((t) => <li>{t}</li>)}</ul></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('field')}>
+        <Door {...door('field')} />
+        <div class="wrap room__body">
+          <p class="hand">don’t rush. listen.</p>
+          <p class="wall-text" data-rise>Women’s Braj Bhasha folk songs in Bari and Baseri, Mughal-era monuments and river towns of the Chambal. Fieldwork is slow on purpose; these are the notes from the notebook.</p>
+          <div class="field__grid">
+            <figure class="framed framed--tall" data-rise>
+              <div class="framed__img"><img src={img('bhadon.webp')} alt="Royal lovers on a terrace watch dark rain clouds gather" width="876" height="1200" loading="lazy" /></div>
+              <figcaption class="label"><b>{CR.bhadon.title}</b>{credit('bhadon')}. The Cleveland Museum of Art, CC0.</figcaption>
+            </figure>
+            <div class="notes">
+              {field.map((f, i) => (
+                <article class="note" style={`--r:${tilt[(i + 2) % 6] / 2}deg`}><span class="note__tape" aria-hidden="true"></span><p class="note__no">Field note {i + 1}</p><p>{f}</p></article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room room--spot" {...room('treasury')} data-spot>
+        <Door {...door('treasury')} />
+        <div class="wrap room__body">
+          <h3 class="room__h">eight things <em>kept under glass</em></h3>
+          <div class="vaults">
+            {honours.map(([big, t, d]) => (
+              <figure class="vault">
+                <div class="vault__case"><span class="vault__obj">{big}</span></div>
+                <figcaption class="label"><b>{t}</b>{d}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('tongues')}>
+        <Door {...door('tongues')} />
+        <div class="wrap room__body">
+          <h3 class="room__h">five languages, <em>many tools</em></h3>
+          <p class="wall-text" data-rise>Scripts: Devanagari and Perso-Arabic (Nastaliq); basic reading of Brahmi, Sharada and Newari.</p>
+          <div class="tablets">
+            {langs.map(([script, name, lvl, lang]) => (
+              <figure class="tablet"><span class="tablet__stone" lang={lang}>{script}</span><figcaption class="label"><b>{name}</b>{lvl}</figcaption></figure>
+            ))}
+          </div>
+          <div class="trays">
+            {skills.map(([h, items]) => (
+              <div class="tray"><h4>{h}</h4><ul>{items.map((s, i) => <li style={`--r:${((i % 5) - 2) * 1.3}deg`}>{s}</li>)}</ul></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('salon')}>
+        <Door {...door('salon')} />
+        <div class="wrap room__body">
+          <h3 class="room__h">the painting <em>wall</em></h3>
+          <p class="wall-text" data-rise>The curator’s favourite pictures, hung salon-style, frame to frame. Every one is in the public domain. Click a painting to see it large.</p>
+          <div class="salon">
+            {ART.map((a) => (
+              <button class="painting" type="button" data-lb-open data-src={img(`art/${a.key}.webp`)} data-cap={`${a.title}. ${a.artist}, ${a.year}. ${a.medium}. ${a.place}. Public domain.`}>
+                <span class="painting__frame"><span><img src={img(`art/m/${a.key}.webp`)} alt={`${a.title} by ${a.artist}`} width={a.w} height={a.h} loading="lazy" /></span></span>
+                <span class="painting__label"><b>{a.title}</b>{a.artist}, {a.year}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="room" {...room('exit')}>
+        <Door {...door('exit')} />
+        <div class="wrap room__body">
+          <h3 class="room__h">lenders <em>&amp; partners</em></h3>
+          <ul class="donors">
+            {logos.map(([k, n]) => <li><img src={img(`l/${k}.webp`)} alt={n} title={n || undefined} loading="lazy" /></li>)}
+          </ul>
+          <div class="vbook" id="contact">
+            <div class="vbook__page">
+              <p class="hand hand--sm">Sign the visitor book</p>
+              <p>Research, writing, heritage projects, policy work or a talk: write to me and I will answer.</p>
+              <a class="btn" href={`mailto:${MAIL}`}>Write to Deeksha</a>
+            </div>
+            <div class="vbook__page">
+              <p class="eyebrow">Gift shop · take a postcard</p>
+              <a class="postcard" href={`mailto:${MAIL}`}>{MAIL}</a>
+              <a class="postcard postcard--b" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+              <a class="postcard postcard--c" href="#foyer">Back to the foyer <span aria-hidden="true">↑</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p class="foot__mark">The Museum of Deeksha Tyagi</p>
+        <p>Paintings on the Salon wall are in the public domain (Wikimedia Commons); each label names the artist and year. Head of Aphrodite, Ma Lin’s scholar and the Bhadon painting: The Cleveland Museum of Art, Open Access (CC0). Logos belong to their institutions.</p>
+      </div>
+    </footer>
+
+    <dialog class="lb" data-lb aria-label="Painting">
+      <button class="lb__close" type="button" data-lb-close>Close <span aria-hidden="true">×</span></button>
+      <img src="" alt="" />
+      <p></p>
+    </dialog>
+
+    <script src="../scripts/museum.ts"></script>
+  </body>
+</html>

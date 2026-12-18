@@ -1,0 +1,10 @@
+---
+/** A doorway between rooms: a plaque over an arch that opens into the next room as you scroll. */
+const { n, name, sub } = Astro.props as { n: string; name: string; sub: string };
+---
+<div class="door">
+  <div class="door__stage">
+    <div class="door__plaque"><span>Room {n}</span><h2>{name}</h2><p>{sub}</p></div>
+    <div class="door__arch"><span class="door__num" aria-hidden="true">{n}</span></div>
+  </div>
+</div>
