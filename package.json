@@ -9,9 +9,13 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/sansita-swashed": "^5.3.1",
+    "@fontsource/gaegu": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/mansalva": "^5.3.1",
     "@phosphor-icons/core": "^2.1.1",
     "@use-gesture/react": "^10.3.1",

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import HeroGate from '../components/home/HeroGate.astro';
-import Tapes from '../components/home/Tapes.astro';
 import Intro from '../components/home/Intro.astro';
 import Lookout from '../components/home/Lookout.astro';
 import GateViewer from '../components/home/GateViewer.astro';
@@ -14,16 +13,17 @@ import Process from '../components/home/Process.astro';
 import Playground from '../components/home/Playground.astro';
 import CtaBig from '../components/CtaBig.astro';
 import { SITE } from '../config/site';
-import { work } from '../data/cv';
+import { work, WORK_LOGO } from '../data/cv';
+import { url } from '../lib/url';
+const cards = work.map((c) => ({ ...c, logo: WORK_LOGO[c.title] ? url(`img/l/${WORK_LOGO[c.title]}.webp`) : undefined }));
 ---
 
 <Base title="Deeksha Tyagi — historian, researcher, writer" description={SITE.description} path="">
   <HeroGate />
-  <Tapes />
   <div id="about"><Intro /></div>
   <div id="work">
     <Lookout
-      cards={work}
+      cards={cards}
       eyebrow="02 — The lookout"
       heading='Where I’ve <span class="serif">worked.</span>'
       lead="Eighteen research posts, jobs and leadership roles, floating over the fog. <b>Drag to look around. Tap a card to step closer.</b>"

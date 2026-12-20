@@ -171,7 +171,7 @@ function init(root: HTMLElement) {
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
-  const FOG = 0xf7f4fb;
+  const FOG = 0xf4f7fb;
   scene.fog = new THREE.Fog(FOG, 7, 46);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -184,7 +184,7 @@ function init(root: HTMLElement) {
   const key = new THREE.DirectionalLight(0xfff0d8, 1.7);
   key.position.set(4, 6, 7);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xb9a8ff, 0.9);
+  const rim = new THREE.DirectionalLight(0xa8cfff, 0.9);
   rim.position.set(-6, 2, -3);
   scene.add(rim);
 
@@ -241,7 +241,7 @@ function init(root: HTMLElement) {
   };
   const A = 0.42;
   const fl = facet([[0, 0], [-0.712 * A, -A], [0, -0.78 * A]], 0x3d3fc4);
-  const fr = facet([[0, 0], [0, -0.78 * A], [0.712 * A, -A]], 0x8a46b8);
+  const fr = facet([[0, 0], [0, -0.78 * A], [0.712 * A, -A]], 0x4679b8);
   const crestMats = [fl.material, fr.material] as THREE.MeshPhysicalMaterial[];
   const cartouche = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16), goldPlain);
   cartouche.scale.set(0.27, 0.2, 0.05);
@@ -249,7 +249,6 @@ function init(root: HTMLElement) {
   crest.add(cartouche, fl, fr);
   const CREST_Y = OUT_TOP + CREST - 0.02;
   crest.position.set(0, CREST_Y, 0.2);
-  frame.add(crest);
 
   // brass plaque on the bottom rail
   const plaqueTex = (() => {
@@ -264,15 +263,15 @@ function init(root: HTMLElement) {
     grd.addColorStop(1, '#e9cb7d');
     g.fillStyle = grd;
     g.fillRect(0, 0, 640, 128);
-    g.strokeStyle = 'rgba(70,46,10,.55)';
+    g.strokeStyle = 'rgba(70, 46, 10,.55)';
     g.lineWidth = 4;
     g.strokeRect(10, 10, 620, 108);
-    g.font = '500 54px "Fraunces Variable", Georgia, serif';
+    g.font = '700 54px Swash, Georgia, serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     // engraved: a light edge under a dark cut
     const word = 'U P G A T E';
-    g.fillStyle = 'rgba(255,244,210,.7)';
+    g.fillStyle = 'rgba(255, 244, 210,.7)';
     g.fillText(word, 321, 68);
     g.fillStyle = '#3b2a0c';
     g.fillText(word, 320, 66);
@@ -292,7 +291,7 @@ function init(root: HTMLElement) {
   gate.add(frame);
 
   // light spilling out of the corridor once the gate opens
-  const spill = new THREE.PointLight(0xf3edff, 0, 3.2, 2);
+  const spill = new THREE.PointLight(0xedf5ff, 0, 3.2, 2);
   spill.position.set(0, OPEN_CY, -0.3);
   gate.add(spill);
 
@@ -321,8 +320,8 @@ function init(root: HTMLElement) {
     c.width = c.height = 128;
     const g = c.getContext('2d')!;
     const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-    grd.addColorStop(0, 'rgba(28,25,78,0.42)');
-    grd.addColorStop(1, 'rgba(28,25,78,0)');
+    grd.addColorStop(0, 'rgba(58, 6, 3,0.42)');
+    grd.addColorStop(1, 'rgba(58, 6, 3,0)');
     g.fillStyle = grd;
     g.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(c);
@@ -437,10 +436,10 @@ function init(root: HTMLElement) {
     c.height = 256;
     const g = c.getContext('2d')!;
     const grd = g.createLinearGradient(0, 0, 0, 256);
-    grd.addColorStop(0, '#e2dbf0');
+    grd.addColorStop(0, '#dbe4f0');
     grd.addColorStop(0.1, '#ffffff');
     grd.addColorStop(0.9, '#ffffff');
-    grd.addColorStop(1, '#e2dbf0');
+    grd.addColorStop(1, '#dbe4f0');
     g.fillStyle = grd;
     g.fillRect(0, 0, 8, 256);
     const t = new THREE.CanvasTexture(c);
@@ -459,13 +458,13 @@ function init(root: HTMLElement) {
   const wordTexture = (w: Word, hPx: number) => {
     const c = document.createElement('canvas');
     const g = c.getContext('2d')!;
-    const font = `${w.italic ? 'italic 340' : '400'} ${Math.round(hPx * 1.05)}px "Fraunces Variable", Georgia, serif`;
+    const font = `${w.italic ? 'italic 400' : '700'} ${Math.round(hPx * 1.05)}px ${w.italic ? '"Instrument Serif"' : 'Swash'}, Georgia, serif`;
     g.font = font;
     const width = Math.min(4096, Math.ceil(g.measureText(w.text).width + hPx * 0.24));
     c.width = width;
     c.height = hPx;
     g.font = font;
-    g.fillStyle = w.color || (w.italic ? '#f6cf63' : '#f6f3ff');
+    g.fillStyle = w.color || (w.italic ? '#a9c8ef' : '#fff8e7');
     g.textBaseline = 'alphabetic';
     g.fillText(w.text, hPx * 0.12, hPx * 0.8);
     const t = new THREE.CanvasTexture(c);
@@ -505,10 +504,10 @@ function init(root: HTMLElement) {
       m.renderOrder = 2;
       tunnel.add(m);
     };
-    wall(len, TH, 0x3f66da, R_LEFT, new THREE.Vector3(-TW / 2, OPEN_CY, mid));
-    wall(len, TH, 0x3f66da, R_RIGHT, new THREE.Vector3(TW / 2, OPEN_CY, mid));
-    wall(len, TW, 0x365bcd, R_CEIL, new THREE.Vector3(0, OPEN_CY + TH / 2, mid));
-    wall(len, TW, 0x2e4fb8, R_FLOOR, new THREE.Vector3(0, OPEN_CY - TH / 2, mid));
+    wall(len, TH, 0x930500, R_LEFT, new THREE.Vector3(-TW / 2, OPEN_CY, mid));
+    wall(len, TH, 0x930500, R_RIGHT, new THREE.Vector3(TW / 2, OPEN_CY, mid));
+    wall(len, TW, 0x7d0400, R_CEIL, new THREE.Vector3(0, OPEN_CY + TH / 2, mid));
+    wall(len, TW, 0x680300, R_FLOOR, new THREE.Vector3(0, OPEN_CY - TH / 2, mid));
     const endMat = stencilled(new THREE.ShaderMaterial({
       uniforms: { uTime: paintMat.uniforms.uTime, uTex: { value: paintTex }, uMouse: { value: new THREE.Vector2(0.45, 0.6) }, uStir: { value: 0 }, uOpen: { value: 0.6 } },
       vertexShader: paintMat.vertexShader,
@@ -523,8 +522,8 @@ function init(root: HTMLElement) {
     if (inside) setInside(true, true);
   };
   const fontsReady = Promise.all([
-    document.fonts.load('400 100px "Fraunces Variable"'),
-    document.fonts.load('italic 340 100px "Fraunces Variable"'),
+    document.fonts.load('700 100px Swash'),
+    document.fonts.load('italic 400 100px "Instrument Serif"'),
   ]).catch(() => null);
   Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2500))]).then(buildTunnel);
 

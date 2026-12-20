@@ -12,7 +12,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 type Ing = 'growth' | 'voice' | 'build' | 'mark';
 const INGS: Ing[] = ['growth', 'voice', 'build', 'mark'];
-const GLOW: Record<Ing, number> = { growth: 0xf2619f, voice: 0xa65cff, build: 0x4f86ff, mark: 0x8b78ff };
+const GLOW: Record<Ing, number> = { growth: 0xe46f7f, voice: 0xc70700, build: 0x69a1e5, mark: 0x8cb7eb };
 type State = { active: Set<Ing>; preview: Ing | null };
 
 const root = document.querySelector<HTMLElement>('[data-capsule]');
@@ -92,14 +92,14 @@ function paint(geo: THREE.BufferGeometry, a: string, b: string, lo?: number, hi?
 const plastic = (glow: number, extra: THREE.MeshPhysicalMaterialParameters = {}) =>
   new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.16, emissive: glow, emissiveIntensity: 0, ...extra });
 
-function softDot(inner = 'rgba(255,255,255,1)') {
+function softDot(inner = 'rgba(255, 255, 255,1)') {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   r.addColorStop(0, inner);
-  r.addColorStop(0.35, 'rgba(255,255,255,0.45)');
-  r.addColorStop(1, 'rgba(255,255,255,0)');
+  r.addColorStop(0.35, 'rgba(255, 255, 255,0.45)');
+  r.addColorStop(1, 'rgba(255, 255, 255,0)');
   g.fillStyle = r;
   g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c);
@@ -112,11 +112,11 @@ function sky() {
   c.width = 4; c.height = 512;
   const g = c.getContext('2d')!;
   const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, '#05051a');
-  gr.addColorStop(0.42, '#0c0d33');
-  gr.addColorStop(0.68, '#171a52');
-  gr.addColorStop(0.84, '#1b1e5c');
-  gr.addColorStop(1, '#0d0e31');
+  gr.addColorStop(0, '#190605');
+  gr.addColorStop(0.42, '#300d0b');
+  gr.addColorStop(0.68, '#4e1916');
+  gr.addColorStop(0.84, '#571d1a');
+  gr.addColorStop(1, '#2f0e0c');
   g.fillStyle = gr;
   g.fillRect(0, 0, 4, 512);
   const t = new THREE.CanvasTexture(c);
@@ -144,7 +144,7 @@ function gearGeometry() {
 /** A dark studio with tall softboxes: long soft highlights on the glass, like the post's render. */
 function studio(pmrem: THREE.PMREMGenerator) {
   const env = new THREE.Scene();
-  const room = new THREE.Mesh(paint(new THREE.SphereGeometry(10, 32, 16), '#04051a', '#262a78'), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true }));
+  const room = new THREE.Mesh(paint(new THREE.SphereGeometry(10, 32, 16), '#190504', '#264b78'), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true }));
   env.add(room);
   const strip = (x: number, y: number, z: number, w: number, h: number, c: string, k: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
@@ -153,8 +153,8 @@ function studio(pmrem: THREE.PMREMGenerator) {
     env.add(m);
   };
   strip(-5, 1, 4, 1.1, 10, '#ffffff', 2.6);
-  strip(5.5, 1.5, 2.5, 0.7, 9, '#cdb6ff', 2.2);
-  strip(0, 0, -7, 7, 2.4, '#4d5fff', 1.3);
+  strip(5.5, 1.5, 2.5, 0.7, 9, '#c1d8f4', 2.2);
+  strip(0, 0, -7, 7, 2.4, '#68a0e4', 1.3);
   strip(0, 7, 2, 5, 0.6, '#ffffff', 1.2);
   const tex = pmrem.fromScene(env, 0.02).texture;
   env.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); o.material.dispose(); } });
@@ -171,7 +171,7 @@ function city() {
   const total = rows.reduce((s, r) => s + r.n, 0);
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uFog: { value: new THREE.Color(0x14164b).convertLinearToSRGB() }, uTime: { value: 0 } },
+    uniforms: { uFog: { value: new THREE.Color(0x471613).convertLinearToSRGB() }, uTime: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute float aSeed;
       varying vec3 vLocal; varying vec3 vLN; varying vec3 vScale; varying float vSeed; varying float vDepth; varying float vY;
@@ -253,15 +253,15 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
     for (let i = 0; i < n; i++) pos.set([(rnd() * 2 - 1) * 100, 3 + rnd() * 46, -72 - rnd() * 20], i * 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8cfff, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.55, depthWrite: false })));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xd0e2f7, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.55, depthWrite: false })));
   }
-  scene.add(new THREE.HemisphereLight(0x8f95ff, 0x07071c, 0.7));
-  const key = new THREE.DirectionalLight(0xf4f1ff, 1.5);
+  scene.add(new THREE.HemisphereLight(0xa0c3ee, 0x1b0807, 0.7));
+  const key = new THREE.DirectionalLight(0xf3f8fd, 1.5);
   key.position.set(-3, 5, 6);
   scene.add(key);
-  const rimL = new THREE.PointLight(0x5566ff, 22, 14);
+  const rimL = new THREE.PointLight(0x6ea4e6, 22, 14);
   rimL.position.set(-3.4, 1.2, -1.8);
-  const rimR = new THREE.PointLight(0xd257c4, 18, 14);
+  const rimR = new THREE.PointLight(0xc66370, 18, 14);
   rimR.position.set(3.4, 2.2, -1.8);
   scene.add(rimL, rimR);
 
@@ -272,12 +272,12 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const roof = new THREE.InstancedMesh(town.mesh.geometry, town.mat, 1);
   roof.setMatrixAt(0, new THREE.Matrix4().compose(new THREE.Vector3(0, -2.39 - 7, -0.35), new THREE.Quaternion(), new THREE.Vector3(3.3, 14, 2.7)));
   roof.frustumCulled = false;
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.3, 0.2, 72), new THREE.MeshPhysicalMaterial({ color: 0x121236, roughness: 0.34, metalness: 0.5, clearcoat: 0.5 }));
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.3, 0.2, 72), new THREE.MeshPhysicalMaterial({ color: 0x331311, roughness: 0.34, metalness: 0.5, clearcoat: 0.5 }));
   ped.position.y = -2.29;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.012, 8, 128), new THREE.MeshBasicMaterial({ color: 0x8c97ff }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.012, 8, 128), new THREE.MeshBasicMaterial({ color: 0x9dc1ee }));
   ring.rotation.x = Math.PI / 2;
   ring.position.y = -2.19;
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.4, 64), new THREE.MeshBasicMaterial({ map: dot, color: 0x5262ff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.4, 64), new THREE.MeshBasicMaterial({ map: dot, color: 0x6ca2e5, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }));
   pool.rotation.x = -Math.PI / 2;
   pool.position.y = -2.185;
   rig.add(roof, ped, ring, pool);
@@ -290,13 +290,13 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const glass = new THREE.Mesh(
     new THREE.CapsuleGeometry(0.95, 2.05, 24, 72),
     new THREE.MeshPhysicalMaterial({
-      color: 0xe4e7ff, metalness: 0, roughness: 0.05, transmission: 1, thickness: 0.35, ior: 1.42,
-      attenuationColor: new THREE.Color(0x8e98ff), attenuationDistance: 3.5, clearcoat: 1, clearcoatRoughness: 0.04,
+      color: 0xe8f1fb, metalness: 0, roughness: 0.05, transmission: 1, thickness: 0.35, ior: 1.42,
+      attenuationColor: new THREE.Color(0x9fc3ee), attenuationDistance: 3.5, clearcoat: 1, clearcoatRoughness: 0.04,
       specularIntensity: 1, envMapIntensity: 1.4, side: THREE.DoubleSide,
     }),
   );
   const rimMat = new THREE.ShaderMaterial({
-    uniforms: { uA: { value: new THREE.Color(0x3d55ff) }, uB: { value: new THREE.Color(0xb36bff) }, uK: { value: 1.5 } },
+    uniforms: { uA: { value: new THREE.Color(0x5a97e2) }, uB: { value: new THREE.Color(0x81b0e9) }, uK: { value: 1.5 } },
     vertexShader: /* glsl */ `
       varying vec3 vN; varying vec3 vV; varying float vY;
       void main() {
@@ -326,7 +326,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const barMat = plastic(GLOW.growth);
   const arrowMat = plastic(GLOW.growth, { roughness: 0.22 });
   const bars = [0.2, 0.32, 0.46, 0.64].map((h, i) => {
-    const g = paint(new RoundedBoxGeometry(0.15, h, 0.15, 3, 0.03).translate(0, h / 2, 0), '#4048d6', '#c95ccf', 0, 0.64);
+    const g = paint(new RoundedBoxGeometry(0.15, h, 0.15, 3, 0.03).translate(0, h / 2, 0), '#4084d6', '#c46774', 0, 0.64);
     const m = new THREE.Mesh(g, barMat);
     m.position.x = -0.33 + i * 0.22;
     growth.add(m);
@@ -335,9 +335,9 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const pts = [[-0.44, 0.27], [-0.16, 0.55], [0.03, 0.41], [0.29, 0.77]].map(([x, y]) => new THREE.Vector3(x, y, 0.13));
   const path = new THREE.CurvePath<THREE.Vector3>();
   for (let i = 0; i < pts.length - 1; i++) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
-  growth.add(new THREE.Mesh(paint(new THREE.TubeGeometry(path, 90, 0.03, 12, false), '#b75be0', '#ff86a6', -0.44, 0.3, 'x'), arrowMat));
+  growth.add(new THREE.Mesh(paint(new THREE.TubeGeometry(path, 90, 0.03, 12, false), '#9e1b17', '#ff86a6', -0.44, 0.3, 'x'), arrowMat));
   for (const p of pts.slice(0, 3)) {
-    const j = new THREE.Mesh(paint(new THREE.SphereGeometry(0.03, 14, 10), '#d96cc4', '#ff86a6'), arrowMat);
+    const j = new THREE.Mesh(paint(new THREE.SphereGeometry(0.03, 14, 10), '#ce7783', '#ff86a6'), arrowMat);
     j.position.copy(p);
     growth.add(j);
   }
@@ -355,14 +355,14 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const mega = new THREE.Group();
   const prof: THREE.Vector2[] = [];
   for (let i = 0; i <= 20; i++) { const t = i / 20; prof.push(new THREE.Vector2(0.072 + 0.2 * Math.pow(t, 1.7), t * 0.46)); }
-  const bell = new THREE.Mesh(paint(new THREE.LatheGeometry(prof, 56), '#4a37c9', '#8a5cf2', 0, 0.46), vMat);
-  const lip = new THREE.Mesh(paint(new THREE.TorusGeometry(0.272, 0.034, 18, 72), '#d873e0', '#f3a3e8', -0.3, 0.3, 'x'), rimVMat);
+  const bell = new THREE.Mesh(paint(new THREE.LatheGeometry(prof, 56), '#791e1b', '#b90c06', 0, 0.46), vMat);
+  const lip = new THREE.Mesh(paint(new THREE.TorusGeometry(0.272, 0.034, 18, 72), '#d57e8a', '#ebabb4', -0.3, 0.3, 'x'), rimVMat);
   lip.rotation.x = Math.PI / 2;
   lip.position.y = 0.46;
-  const throat = new THREE.Mesh(new THREE.CircleGeometry(0.236, 48), new THREE.MeshStandardMaterial({ color: 0x24186e, roughness: 0.55 }));
+  const throat = new THREE.Mesh(new THREE.CircleGeometry(0.236, 48), new THREE.MeshStandardMaterial({ color: 0x681b17, roughness: 0.55 }));
   throat.rotation.x = -Math.PI / 2;
   throat.position.y = 0.41;
-  const mouth = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.07, 0.058, 0.11, 32), '#3a2bb0', '#4a37c9'), vMat);
+  const mouth = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.07, 0.058, 0.11, 32), '#6b1815', '#791e1b'), vMat);
   mouth.position.y = -0.05;
   mega.add(bell, lip, throat, mouth);
   const axis = new THREE.Vector3(-0.93, 0.2, 0.3).normalize();
@@ -371,7 +371,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const down = new THREE.Vector3(0, -1, 0).applyQuaternion(mega.quaternion.clone().invert());
   down.y = 0;
   down.normalize();
-  const grip = new THREE.Mesh(paint(new RoundedBoxGeometry(0.085, 0.22, 0.085, 2, 0.03), '#3a2bb0', '#5b44d8'), vMat);
+  const grip = new THREE.Mesh(paint(new RoundedBoxGeometry(0.085, 0.22, 0.085, 2, 0.03), '#6b1815', '#8d1b17'), vMat);
   grip.position.copy(down).multiplyScalar(0.17).setY(0.1);
   grip.quaternion.setFromUnitVectors(Y, down);
   mega.add(grip);
@@ -388,10 +388,10 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   build.position.set(0.39, 0.03, 0);
   build.rotation.y = -0.34;
   const bMat = plastic(GLOW.build);
-  const win = new THREE.Mesh(paint(new RoundedBoxGeometry(0.6, 0.48, 0.09, 4, 0.045), '#2f4fd6', '#4d7bff'), bMat);
-  const bar = new THREE.Mesh(paint(new RoundedBoxGeometry(0.6, 0.1, 0.1, 4, 0.04), '#6b97ff', '#8db1ff'), bMat);
+  const win = new THREE.Mesh(paint(new RoundedBoxGeometry(0.6, 0.48, 0.09, 4, 0.045), '#2f7ad6', '#68a0e4'), bMat);
+  const bar = new THREE.Mesh(paint(new RoundedBoxGeometry(0.6, 0.1, 0.1, 4, 0.04), '#81b0e9', '#9ec2ee'), bMat);
   bar.position.set(0, 0.19, 0.006);
-  const dotMat = new THREE.MeshPhysicalMaterial({ color: 0xf4f5ff, roughness: 0.25, clearcoat: 1 });
+  const dotMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f9fd, roughness: 0.25, clearcoat: 1 });
   build.add(win, bar);
   for (const x of [-0.24, -0.18]) {
     const d = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 18), dotMat);
@@ -399,7 +399,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
     d.position.set(x, 0.19, 0.06);
     build.add(d);
   }
-  const gearMat = new THREE.MeshPhysicalMaterial({ color: 0xeef0ff, roughness: 0.2, clearcoat: 1, emissive: GLOW.build, emissiveIntensity: 0 });
+  const gearMat = new THREE.MeshPhysicalMaterial({ color: 0xf1f6fc, roughness: 0.2, clearcoat: 1, emissive: GLOW.build, emissiveIntensity: 0 });
   const gear = new THREE.Mesh(gearGeometry(), gearMat);
   gear.position.set(0, -0.045, 0.075);
   build.add(gear);
@@ -411,7 +411,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   pg.computeVertexNormals();
   {
     const n = pg.attributes.normal, p = pg.attributes.position, col = new Float32Array(n.count * 3);
-    const L1 = new THREE.Color('#3a42d2'), L2 = new THREE.Color('#6b78ff'), R1 = new THREE.Color('#7550d8'), R2 = new THREE.Color('#d468c6'), D = new THREE.Color('#1c1a5a'), c = new THREE.Color();
+    const L1 = new THREE.Color('#3a7ed2'), L2 = new THREE.Color('#81b0e9'), R1 = new THREE.Color('#911e1a'), R2 = new THREE.Color('#c9737e'), D = new THREE.Color('#561c19'), c = new THREE.Color();
     for (let i = 0; i < n.count; i++) {
       const nx = n.getX(i), ny = n.getY(i), t = clamp01((p.getY(i) + 0.31) / 0.62);
       if (ny < -0.9) c.copy(D);
@@ -427,7 +427,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   mark.add(pyramid);
 
   /* the disc, bubbles and glows */
-  const disc = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.46, 0.5, 0.08, 64), '#1f249c', '#3c46e6'), plastic(0x4b5bff, { emissiveIntensity: 0.35 }));
+  const disc = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.46, 0.5, 0.08, 64), '#1f579c', '#4489de'), plastic(0x669fe4, { emissiveIntensity: 0.35 }));
   disc.position.y = -1.42;
   const icons: Record<Ing, THREE.Group> = { growth, voice, build, mark };
   inner.add(growth, voice, build, mark, disc);
@@ -447,9 +447,9 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const bPos = new Float32Array(NB * 3);
   const bGeo = new THREE.BufferGeometry();
   bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
-  const bMatP = new THREE.PointsMaterial({ map: dot, color: 0xb4beff, size: 0.05, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+  const bMatP = new THREE.PointsMaterial({ map: dot, color: 0xbfd7f4, size: 0.05, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
   inner.add(new THREE.Points(bGeo, bMatP));
-  const under = new THREE.PointLight(0x6f7cff, 3.5, 3.5);
+  const under = new THREE.PointLight(0x85b2e9, 3.5, 3.5);
   under.position.set(0, -1.2, 0.5);
   inner.add(under);
 

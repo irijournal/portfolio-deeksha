@@ -2,7 +2,7 @@
 import Button from '../Button.astro';
 import Icon from '../Icon.astro';
 import { talks, SCREEN, LINKEDIN } from '../../data/cv';
-const COL = ['#6d4bc3', '#e5704c', '#2db292', '#b35aa8', '#e9b845'];
+const COL = ['#930500', '#e5704c', '#5c8c5a', '#b8545e', '#e9b845'];
 const STK = ['megaphone', 'globe', 'books', 'speech', 'compass', 'bulb', 'mountain', 'musical-note', 'lotus', 'memo'];
 const SERVICES = [
   ...talks.map(([date, venue, title, event], i) => ({ name: venue.split(',')[0], short: title === 'Delegate' || title === 'Online panel' ? `${title}, ${event}` : `${title} — ${event}`, timeline: date, kind: venue.split(',').slice(1).join(',').trim() || 'India', emoji: STK[i % STK.length], color: COL[i % COL.length], href: '#contact', ext: false })),
@@ -29,7 +29,7 @@ import { url, emoji } from '../../lib/url';
       {
         SERVICES.map((s, i) => (
           <li class="svc__row" data-reveal style={`--c:${s.color}`}>
-            <a href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noopener' : undefined} class="svc__link" data-emoji={emoji(s.emoji)} data-cursor="explore">
+            <a href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noopener' : undefined} class="svc__link">
               <span class="svc__idx">{String(i + 1).padStart(2, '0')}</span>
               <span class="svc__name">{s.name}</span>
               <span class="svc__short">{s.short}</span>
@@ -44,7 +44,6 @@ import { url, emoji } from '../../lib/url';
         ))
       }
     </ol>
-    <img class="svc__float" data-svc-float alt="" width="256" height="256" aria-hidden="true" src={emoji(SERVICES[0].emoji)} />
   </div>
 </section>
 
@@ -73,17 +72,13 @@ import { url, emoji } from '../../lib/url';
   .svc__short { color: var(--muted-2); font-size: 16.5px; line-height: 1.45; max-width: 46ch; transition: color 0.35s; }
   .svc__link:hover .svc__short { color: #d3cbb8; }
   .svc__meta { display: grid; gap: 4px; font-weight: 700; font-size: 15px; }
-  .svc__link:hover .svc__meta .muted { color: #b3add6; }
+  .svc__link:hover .svc__meta .muted { color: #e3c5b8; }
   .svc__go {
     display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--p-xlight); color: var(--ink);
     transition: background 0.35s, transform 0.5s var(--ease-out);
   }
   .svc__link:hover .svc__go { background: var(--mustard); transform: rotate(45deg); }
   .svc__mob-emoji { display: none; }
-  .svc__float {
-    position: fixed; left: 0; top: 0; width: 150px; height: 150px; z-index: 60; pointer-events: none; opacity: 0;
-    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 18px 22px rgba(16, 17, 15, 0.4));
-  }
   @media (max-width: 1100px) {
     .svc__link { grid-template-columns: 44px minmax(0, 1fr) 130px 52px; }
     .svc__short { display: none; }
@@ -97,33 +92,7 @@ import { url, emoji } from '../../lib/url';
     .svc__name { font-size: 30px; }
     .svc__meta { grid-column: 1; font-size: 14px; display: flex; gap: 12px; }
     .svc__go { display: none; }
-    .svc__mob-emoji { display: block; grid-row: 2 / span 2; grid-column: 2; width: 58px; height: 58px; rotate: -8deg; filter: drop-shadow(0 8px 10px rgba(28, 25, 78, 0.25)); }
+    .svc__mob-emoji { display: block; grid-row: 2 / span 2; grid-column: 2; width: 58px; height: 58px; rotate: -8deg; filter: drop-shadow(0 8px 10px rgba(58, 6, 3, 0.25)); }
   }
 </style>
 
-<script>
-  import { gsap } from 'gsap';
-  const list = document.querySelector<HTMLElement>('[data-svc-list]');
-  const img = document.querySelector<HTMLImageElement>('[data-svc-float]');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (list && img && fine) {
-    const xTo = gsap.quickTo(img, 'x', { duration: 0.5, ease: 'power3' });
-    const yTo = gsap.quickTo(img, 'y', { duration: 0.5, ease: 'power3' });
-    const rTo = gsap.quickTo(img, 'rotate', { duration: 0.6, ease: 'power3' });
-    gsap.set(img, { scale: 0.4, xPercent: 0 });
-    let lastX = 0;
-    list.addEventListener('pointermove', (e) => {
-      xTo(e.clientX + 30);
-      yTo(e.clientY - 170);
-      rTo(gsap.utils.clamp(-25, 25, (e.clientX - lastX) * 1.4));
-      lastX = e.clientX;
-    });
-    list.querySelectorAll<HTMLAnchorElement>('.svc__link').forEach((a) => {
-      a.addEventListener('pointerenter', () => {
-        if (a.dataset.emoji && !img.src.endsWith(a.dataset.emoji)) img.src = a.dataset.emoji;
-        gsap.to(img, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' });
-      });
-    });
-    list.addEventListener('pointerleave', () => gsap.to(img, { opacity: 0, scale: 0.4, duration: 0.3 }));
-  }
-</script>

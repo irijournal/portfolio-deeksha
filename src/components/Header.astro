@@ -98,7 +98,7 @@ const SOUNDSCAPES = [
   .snd { position: relative; }
   .snd__panel {
     position: absolute; top: calc(100% + 14px); right: -12px; z-index: 60; width: 300px; padding: 16px 14px 14px;
-    background: #fbf8f2; color: var(--ink); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(28, 25, 78, 0.45), 0 0 0 1px rgba(28, 25, 78, 0.08);
+    background: #fbf8f2; color: var(--ink); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(58, 6, 3, 0.45), 0 0 0 1px rgba(58, 6, 3, 0.08);
     font-family: var(--f-sans); letter-spacing: 0; text-transform: none;
   }
   .snd__panel[hidden] { display: none; }
@@ -106,15 +106,15 @@ const SOUNDSCAPES = [
   .snd__title span { font-family: var(--f-mono); font-style: normal; font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-2); }
   .snd__list { display: grid; gap: 2px; }
   .snd__opt { position: relative; display: grid; grid-template-columns: 16px 1fr; column-gap: 10px; align-items: center; padding: 7px 8px; border-radius: 10px; cursor: pointer; transition: background 0.25s; }
-  .snd__opt:hover { background: rgba(109, 75, 195, 0.08); }
+  .snd__opt:hover { background: rgba(147, 5, 0, 0.08); }
   .snd__opt input { position: absolute; opacity: 0; pointer-events: none; }
   .snd__dot { grid-row: span 2; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.45; }
-  .snd__opt input:checked ~ .snd__dot { opacity: 1; background: var(--p); border-color: var(--p); box-shadow: 0 0 0 3px rgba(109, 75, 195, 0.18); }
+  .snd__opt input:checked ~ .snd__dot { opacity: 1; background: var(--p); border-color: var(--p); box-shadow: 0 0 0 3px rgba(147, 5, 0, 0.18); }
   .snd__opt input:checked ~ .snd__name { color: var(--p); }
   .snd__opt input:focus-visible ~ .snd__name { outline: 2px solid var(--p); outline-offset: 2px; border-radius: 3px; }
   .snd__name { font-weight: 600; font-size: 14.5px; }
   .snd__note { font-size: 12px; color: var(--muted-2); }
-  .snd__vol { display: flex; align-items: center; gap: 12px; margin: 10px 8px 0; padding-top: 12px; border-top: 1px solid rgba(28, 25, 78, 0.1); font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
+  .snd__vol { display: flex; align-items: center; gap: 12px; margin: 10px 8px 0; padding-top: 12px; border-top: 1px solid rgba(58, 6, 3, 0.1); font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
   .snd__vol input { flex: 1; accent-color: var(--p); }
 
 

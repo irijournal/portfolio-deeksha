@@ -10,7 +10,7 @@ import Icon from '../Icon.astro';
 import { arts, URLS, LINKEDIN } from '../../data/cv';
 import { url, emoji } from '../../lib/url';
 
-const PAL = [['#6d4bc3', '#ece6fa'], ['#e5704c', '#fff1ea'], ['#2db292', '#e6f7f1'], ['#b35aa8', '#f8e9f5'], ['#e9b845', '#fff6dc']];
+const PAL = [['#930500', '#dde9f8'], ['#e5704c', '#fff1ea'], ['#5c8c5a', '#e6f7f1'], ['#b8545e', '#f6eaec'], ['#e9b845', '#fff6dc']];
 const STK = ['memo', 'pencil', 'books', 'magnifier', 'speech'];
 const channels = arts.map(([pub, title, date], i) => {
   const short = pub.split(',')[0];
@@ -132,7 +132,7 @@ const first = channels[0];
   .tvs__title { margin-top: 18px; color: #fff; }
   .tvs__title .serif { color: var(--p-light); }
   .tvs__aside { display: grid; gap: 18px; }
-  .tvs__honest { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #b3add6; font-size: 15px; }
+  .tvs__honest { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #e3c5b8; font-size: 15px; }
 
   .tv-set { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
 
@@ -140,15 +140,15 @@ const first = channels[0];
   .tv { position: relative; }
   .tv__body {
     position: relative; padding: clamp(14px, 1.6vw, 24px) clamp(14px, 1.6vw, 24px) 0; border-radius: 48% 48% 34px 34px / 34% 34% 34px 34px;
-    background: linear-gradient(160deg, #7f8fc4 0%, #6d4bc3 38%, #5535a8 78%, #26225f 100%);
+    background: linear-gradient(160deg, #7f9ec4 0%, #930500 38%, #7a0400 78%, #5a0b06 100%);
     box-shadow:
       inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -8px 18px rgba(16, 17, 15, 0.45), inset 8px 0 18px rgba(255, 255, 255, 0.08),
       0 50px 90px -40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
   .tv__screen {
-    position: relative; aspect-ratio: 1.18; overflow: hidden; background: #050310; isolation: isolate;
+    position: relative; aspect-ratio: 1.18; overflow: hidden; background: #0f0303; isolation: isolate;
     border-radius: 47% 47% 14px 14px / 33% 33% 14px 14px;
-    box-shadow: inset 0 0 0 6px #120b2e, inset 0 0 60px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 6px #2c0c0a, inset 0 0 60px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.12);
   }
   .tv__link { position: absolute; inset: 0; display: block; }
   .tv__img { position: absolute; left: 0; top: 0; width: 100%; height: auto; will-change: transform; filter: saturate(1.06) contrast(1.02); }
@@ -163,8 +163,8 @@ const first = channels[0];
     background: radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.22), transparent 55%), linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.07) 62%, transparent 70%);
   }
   .tv__osd {
-    position: absolute; right: 9%; top: 18%; z-index: 4; font-family: var(--f-lcd); font-size: clamp(14px, 1.4vw, 22px); color: #9ce1ff;
-    text-shadow: 0 0 10px rgba(156, 225, 255, 0.9); opacity: 0; transition: opacity 0.3s;
+    position: absolute; right: 9%; top: 18%; z-index: 4; font-family: var(--f-lcd); font-size: clamp(14px, 1.4vw, 22px); color: #95bbea;
+    text-shadow: 0 0 10px rgba(149, 187, 234, 0.9); opacity: 0; transition: opacity 0.3s;
   }
   .tv.is-switching .tv__osd { opacity: 1; }
   .tv__chin { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 10px 16px; }
@@ -175,22 +175,22 @@ const first = channels[0];
   .tv__led { width: 10px; height: 10px; border-radius: 50%; background: #ff5a4e; box-shadow: 0 0 12px #ff5a4e, 0 0 0 3px rgba(255, 90, 78, 0.2); animation: led 2.6s infinite; }
   @keyframes led { 50% { opacity: 0.55; } }
   .tv__feet { display: flex; justify-content: space-between; padding: 0 18%; }
-  .tv__feet i { width: 18%; height: 18px; border-radius: 0 0 12px 12px; background: linear-gradient(#26225f, #1c194e); }
+  .tv__feet i { width: 18%; height: 18px; border-radius: 0 0 12px 12px; background: linear-gradient(#5a0b06, #3a0603); }
 
   /* control panel */
   .panel {
     display: grid; gap: 22px; padding: clamp(20px, 2.2vw, 30px); border-radius: 30px;
-    background: linear-gradient(180deg, #1d1446, #140d33); border: 1px solid var(--line-dark);
+    background: linear-gradient(180deg, #421513, #300e0c); border: 1px solid var(--line-dark);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 40px 80px -40px rgba(0, 0, 0, 0.7);
   }
   .lcd {
     position: relative; padding: 16px 18px; border-radius: 14px; background: #07150f; overflow: hidden;
-    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(156, 225, 255, 0.08);
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(149, 187, 234, 0.08);
     font-family: var(--f-lcd); font-size: clamp(15px, 1.35vw, 21px); white-space: nowrap;
   }
-  .lcd__ghost { position: absolute; left: 18px; top: 16px; color: rgba(156, 225, 255, 0.07); }
-  .lcd__text { position: relative; color: #9ce1ff; text-shadow: 0 0 8px rgba(156, 225, 255, 0.75); display: inline-block; }
-  .panel__label { font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #8f8ab0; }
+  .lcd__ghost { position: absolute; left: 18px; top: 16px; color: rgba(149, 187, 234, 0.07); }
+  .lcd__text { position: relative; color: #95bbea; text-shadow: 0 0 8px rgba(149, 187, 234, 0.75); display: inline-block; }
+  .panel__label { font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #b0948a; }
   .panel__title { display: flex; gap: 14px; align-items: center; margin: 10px 0 12px; }
   .panel__title img { width: 58px; height: 58px; flex: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4)); }
   .panel__title .h3 { color: #fff; }
@@ -200,13 +200,13 @@ const first = channels[0];
   .panel__controls { display: grid; grid-template-columns: 56px 1fr 56px 1.1fr; gap: 14px; align-items: center; }
   .key {
     height: 56px; border-radius: 14px; display: grid; place-items: center; color: #fff;
-    background: linear-gradient(180deg, #2c2163, #1e1548); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 0 #0c0d0b, 0 10px 18px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(180deg, #5e221f, #441614); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 0 #0c0d0b, 0 10px 18px rgba(0, 0, 0, 0.4);
     transition: transform 0.12s, box-shadow 0.12s;
   }
   .key:active { transform: translateY(5px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 0 #0c0d0b, 0 4px 8px rgba(0, 0, 0, 0.4); }
   .knob { position: relative; width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; cursor: grab; touch-action: none; }
   .knob:focus-visible { outline: 2.5px solid var(--p-light); outline-offset: 4px; }
-  .knob__ticks i { position: absolute; left: 50%; top: 50%; width: 2px; height: 8px; margin: -4px -1px; background: #5d5585; transform: rotate(var(--a)) translateY(-44px); border-radius: 2px; }
+  .knob__ticks i { position: absolute; left: 50%; top: 50%; width: 2px; height: 8px; margin: -4px -1px; background: #4f3130; transform: rotate(var(--a)) translateY(-44px); border-radius: 2px; }
   .knob__cap {
     position: absolute; inset: 12px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #ffe08a, #e9b845 45%, #b98a1f 100%);
@@ -226,10 +226,10 @@ const first = channels[0];
 
   .chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .chip {
-    width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #c9c4e6;
+    width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #ecd3c4;
     background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line-dark); transition: background 0.25s, color 0.25s, border-color 0.25s;
   }
-  .chip span { font-family: var(--f-lcd); font-size: 11px; color: #6f6896; margin-right: 6px; }
+  .chip span { font-family: var(--f-lcd); font-size: 11px; color: #967468; margin-right: 6px; }
   .chip:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
   .chip.is-on { background: var(--p-xlight); color: var(--ink); border-color: transparent; }
   .chip.is-on span { color: var(--p); }

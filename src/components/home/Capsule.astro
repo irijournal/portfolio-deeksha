@@ -12,9 +12,9 @@ import { SITE } from '../../config/site';
 type Ing = 'growth' | 'voice' | 'build' | 'mark';
 const ING: Record<Ing, { name: string; note: string; color: string; side: 1 | -1 }> = {
   growth: { name: 'Research', note: 'get answers', color: '#f38bb4', side: 1 },
-  voice: { name: 'Voice', note: 'get heard', color: '#c08bff', side: -1 },
-  build: { name: 'Words', note: 'get written', color: '#7ea4ff', side: 1 },
-  mark: { name: 'Story', note: 'get remembered', color: '#a99cff', side: -1 },
+  voice: { name: 'Voice', note: 'get heard', color: '#9cc1ee', side: -1 },
+  build: { name: 'Words', note: 'get written', color: '#91baec', side: 1 },
+  mark: { name: 'Story', note: 'get remembered', color: '#abcaf0', side: -1 },
 };
 const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; dose: string; does: string }[] = [
   { id: 'archive', text: 'There’s an archive nobody has read yet', ing: 'growth', service: 'Archival research', slug: 'archives', dose: 'one library at a time', does: 'Libraries, periodicals and old reports, read closely and turned into notes you can use.' },
@@ -86,7 +86,7 @@ const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; 
 </section>
 
 <style>
-  .cap { position: relative; isolation: isolate; overflow: clip; background: #0b0b28; }
+  .cap { position: relative; isolation: isolate; overflow: clip; background: #260c0a; }
   .cap__gl { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; margin-bottom: -100lvh; z-index: 0; pointer-events: none; }
   .cap__grid {
     position: relative; z-index: 1; display: grid; align-items: start;
@@ -101,16 +101,16 @@ const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; 
   .cap__chips { grid-area: chips; border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
   .cap__chips legend { float: left; width: 100%; margin-bottom: 6px; color: var(--on-ink-muted); }
   .chip {
-    --c: #8f86e8; position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 11px;
-    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(14, 13, 48, 0.55);
-    color: #eeeaff; font-size: 15px; line-height: 1.25; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    --c: #86b2e8; position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 11px;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(36, 4, 2, 0.55);
+    color: #edf4fc; font-size: 15px; line-height: 1.25; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     transition: background 0.3s, border-color 0.3s, transform 0.35s var(--ease-out);
   }
   .chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   .chip:hover { border-color: rgba(255, 255, 255, 0.34); transform: translateY(-2px); }
   .chip__box { flex: none; width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--c); display: grid; place-items: center; transition: background 0.25s; }
-  .chip__box::after { content: ''; width: 8px; height: 4px; border-left: 2px solid #15133a; border-bottom: 2px solid #15133a; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform 0.3s var(--ease-out); }
-  .chip:has(input:checked) { background: color-mix(in srgb, var(--c) 24%, rgba(14, 13, 48, 0.6)); border-color: var(--c); }
+  .chip__box::after { content: ''; width: 8px; height: 4px; border-left: 2px solid #2c0503; border-bottom: 2px solid #2c0503; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform 0.3s var(--ease-out); }
+  .chip:has(input:checked) { background: color-mix(in srgb, var(--c) 24%, rgba(36, 4, 2, 0.6)); border-color: var(--c); }
   .chip:has(input:checked) .chip__box { background: var(--c); }
   .chip:has(input:checked) .chip__box::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
   .chip:has(input:focus-visible) { outline: 2px solid var(--mustard); outline-offset: 3px; }
@@ -119,7 +119,7 @@ const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; 
   .cap__stage:active { cursor: grabbing; }
   .cap__tag {
     position: absolute; left: 0; top: 0; display: grid; gap: 3px; padding-left: 30px; white-space: nowrap; pointer-events: none;
-    font: 500 10.5px/1.2 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #c9cdf6; opacity: 0;
+    font: 500 10.5px/1.2 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #c9ddf6; opacity: 0;
     transition: opacity 0.5s, color 0.3s;
   }
   .cap__tag::before { content: ''; position: absolute; left: 0; top: 7px; width: 24px; border-top: 1px dashed currentColor; opacity: 0.8; }
@@ -132,10 +132,10 @@ const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; 
   .cap__stage.is-placed .cap__hint { opacity: 0.85; }
 
   .cap__rx { grid-area: rx; align-self: center; }
-  .rx { position: relative; background: #fbf7ee; color: var(--ink); border-radius: 4px; padding: 24px 22px 20px; rotate: 1.2deg; box-shadow: 0 40px 70px -34px rgba(0, 0, 0, 0.85), inset 0 3px 0 -1px rgba(28, 25, 78, 0.05); }
-  .rx::before { content: ''; position: absolute; left: 14px; right: 14px; top: 9px; border-top: 1.5px dashed rgba(28, 25, 78, 0.18); }
+  .rx { position: relative; background: #fbf7ee; color: var(--ink); border-radius: 4px; padding: 24px 22px 20px; rotate: 1.2deg; box-shadow: 0 40px 70px -34px rgba(0, 0, 0, 0.85), inset 0 3px 0 -1px rgba(58, 6, 3, 0.05); }
+  .rx::before { content: ''; position: absolute; left: 14px; right: 14px; top: 9px; border-top: 1.5px dashed rgba(58, 6, 3, 0.18); }
   .rx [hidden] { display: none !important; }
-  .rx__head { display: flex; gap: 12px; align-items: center; padding: 6px 0 14px; border-bottom: 1px solid rgba(28, 25, 78, 0.14); }
+  .rx__head { display: flex; gap: 12px; align-items: center; padding: 6px 0 14px; border-bottom: 1px solid rgba(58, 6, 3, 0.14); }
   .rx__mark { font: italic 400 52px/0.8 var(--f-display); color: var(--coral); }
   .rx__mark sub { font-size: 0.5em; vertical-align: -0.05em; }
   .rx__head b { display: block; font: 600 16px/1.2 var(--f-sans); }
@@ -155,7 +155,7 @@ const SYM: { id: string; text: string; ing: Ing; service: string; slug: string; 
   .rx__dose { color: var(--p); font-size: 16px; line-height: 1.25; }
   .rx__item small { color: var(--muted); font-size: 13px; line-height: 1.45; }
   .rx__empty { padding: 16px 0; font: italic 400 18px/1.4 var(--f-display); color: var(--muted); }
-  .rx__price { margin: 16px 0 14px; padding-top: 12px; border-top: 1px dashed rgba(28, 25, 78, 0.22); font: 500 10px/1.4 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .rx__price { margin: 16px 0 14px; padding-top: 12px; border-top: 1px dashed rgba(58, 6, 3, 0.22); font: 500 10px/1.4 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
   .rx__price .hand { display: block; margin-top: 2px; font-size: 19px; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .rx__fine { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   .rx__fine .hand { display: block; margin-top: 6px; font-size: 18px; color: var(--ink); text-align: right; }

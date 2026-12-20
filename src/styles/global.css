@@ -1,8 +1,14 @@
 /* ───────────────────────── UPGATE DESIGN SYSTEM ─────────────────────────
    Art × Internet × Technology. Palette: "Museum After Hours" — canvas, ink,
-   vermilion, moss, ultramarine. Type: Fraunces (display / editorial serif),
-   Familjen Grotesk (text), IBM Plex Mono (museum labels & metadata),
-   Mansalva (studio notes), DSEG14 (LCD readouts). Art: public-domain works. */
+   vermilion, moss, ultramarine. Type: Sansita Swashed (display), Instrument Serif
+   (italic accents), DM Sans (text), IBM Plex Mono (museum labels & metadata),
+   Gaegu (crayon notes), DSEG14 (LCD readouts). Art: public-domain works. */
+
+/* Swash: Sansita Swashed (OFL), held at a bold weight whatever weight a rule asks for */
+@font-face { font-family: 'Swash'; src: url('../assets/fonts/swash-latin.woff2') format('woff2'); font-weight: 640 800; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Swash'; src: url('../assets/fonts/swash-latin-ext.woff2') format('woff2'); font-weight: 640 800; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 @font-face {
   font-family: 'DSEG14';
@@ -12,46 +18,46 @@
 }
 
 :root {
-  --ink: #1c194e;
-  --ink-2: #110f33;
-  --ink-3: #26225f;
-  --paper: #f5f2fa;
-  --paper-2: #e9e3f4;
-  --white: #fdfcff;
-  --muted: #6f6a8a;
-  --muted-2: #4f4a6d;
-  --line: rgba(28, 25, 78, 0.1);
-  --line-2: rgba(28, 25, 78, 0.2);
-  --line-dark: rgba(245, 242, 250, 0.12);
+  --ink: #3a0603;
+  --ink-2: #240402;
+  --ink-3: #5a0b06;
+  --paper: #fff8e7;
+  --paper-2: #f5e9cc;
+  --white: #fffcf3;
+  --muted: #8b6a5f;
+  --muted-2: #5f3d33;
+  --line: rgba(58, 6, 3, 0.1);
+  --line-2: rgba(58, 6, 3, 0.2);
+  --line-dark: rgba(255, 248, 231, 0.12);
 
   /* accent family — vermilion leads */
-  --p: #6d4bc3;
-  --p2: #5535a8;
-  --p3: #3a2380;
-  --p-light: #d4c8f2;
-  --p-xlight: #ece6fa;
+  --p: #930500;
+  --p2: #7a0400;
+  --p3: #560300;
+  --p-light: #95bbea;
+  --p-xlight: #dde9f8;
   --coral: #e5704c;
   --mustard: #e9b845;
   --sage: #5c8c5a;
   --moss: #5c8c5a;
-  --blue: #4b51d9;
-  --ultramarine: #4b51d9;
-  --orchid: #b35aa8;
+  --blue: #4f86cf;
+  --ultramarine: #4f86cf;
+  --orchid: #b8545e;
   --cream: #fff8e7;
   --amber: #ffb627;
   --gold: #c9a14a;
 
-  --grad: linear-gradient(135deg, #4b51d9 0%, #6d4bc3 45%, #b35aa8 80%, #e07c98 100%);
-  --grad-dark: linear-gradient(135deg, #110f33 0%, #26225f 55%, #4b51d9 100%);
-  --sunrise: linear-gradient(180deg, #110f33 0%, #26225f 30%, #4b51d9 50%, #6d4bc3 64%, #b35aa8 78%, #e5704c 90%, #e9b845 100%);
+  --grad: linear-gradient(135deg, #4f86cf 0%, #930500 45%, #b8545e 80%, #e07c98 100%);
+  --grad-dark: linear-gradient(135deg, #240402 0%, #5a0b06 55%, #4f86cf 100%);
+  --sunrise: linear-gradient(180deg, #240402 0%, #5a0b06 30%, #4f86cf 50%, #930500 64%, #b8545e 78%, #e5704c 90%, #e9b845 100%);
   --blush: #e07c98;
-  --on-ink-muted: #b3add6;
+  --on-ink-muted: #e3c5b8;
 
-  --f-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
-  --f-sans: 'Familjen Grotesk Variable', 'Familjen Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --f-display: 'Swash', Georgia, 'Times New Roman', serif;
+  --f-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-serif: 'Instrument Serif', Georgia, serif;
   --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --f-hand: 'Mansalva', 'Comic Sans MS', cursive;
+  --f-hand: 'Gaegu', 'Comic Sans MS', cursive;
   --f-lcd: 'DSEG14', ui-monospace, monospace;
 
   --pad: clamp(18px, 4.2vw, 64px);
@@ -61,8 +67,8 @@
   --ease: cubic-bezier(0.2, 0.75, 0.1, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --header-h: 76px;
-  --shadow: 0 1px 0 rgba(28, 25, 78, 0.04), 0 18px 40px -22px rgba(28, 25, 78, 0.35);
-  --shadow-lg: 0 40px 80px -40px rgba(28, 25, 78, 0.45);
+  --shadow: 0 1px 0 rgba(58, 6, 3, 0.04), 0 18px 40px -22px rgba(58, 6, 3, 0.35);
+  --shadow-lg: 0 40px 80px -40px rgba(58, 6, 3, 0.45);
   color-scheme: light;
 }
 
@@ -128,10 +134,10 @@ main { position: relative; z-index: 1; }
 
 /* ───────── layout ───────── */
 .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
-.section { position: relative; padding: clamp(84px, 12vw, 180px) 0; }
+.section { position: relative; padding: clamp(72px, 9vw, 136px) 0; }
 .section--tight { padding: clamp(60px, 8vw, 110px) 0; }
 .dark { background: var(--ink); color: var(--paper); }
-.dark .muted { color: #b3add6; }
+.dark .muted { color: #e3c5b8; }
 .lav { background: var(--paper-2); }
 
 /* ───────── typography ───────── */
@@ -149,7 +155,7 @@ main { position: relative; z-index: 1; }
 .h1 .serif, .h2 .serif, .display .serif { font-size: 1em; line-height: 0.9; text-transform: none; }
 .hand { font-family: var(--f-hand); font-weight: 400; letter-spacing: 0.01em; }
 .lead { font-size: clamp(18px, 1.35vw, 23px); line-height: 1.5; color: var(--muted-2); max-width: 60ch; }
-.dark .lead { color: #c9c4e6; }
+.dark .lead { color: #ecd3c4; }
 .muted { color: var(--muted); }
 .balance { text-wrap: balance; }
 .pretty { text-wrap: pretty; }
@@ -218,12 +224,12 @@ main { position: relative; z-index: 1; }
 .sticker {
   display: inline-block; width: var(--s, 72px); height: var(--s, 72px); object-fit: contain;
   filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
-    drop-shadow(0 10px 14px rgba(28, 25, 78, 0.22));
+    drop-shadow(0 10px 14px rgba(58, 6, 3, 0.22));
   transform: rotate(var(--r, -6deg));
   transition: transform 0.55s var(--ease-out);
   user-select: none; -webkit-user-drag: none;
 }
-.no-outline { filter: drop-shadow(0 14px 20px rgba(28, 25, 78, 0.28)); }
+.no-outline { filter: drop-shadow(0 14px 20px rgba(58, 6, 3, 0.28)); }
 
 /* ───────── cards ───────── */
 .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
@@ -242,7 +248,7 @@ main { position: relative; z-index: 1; }
   width: 100%; padding: 15px 16px; border-radius: 14px; border: 1.5px solid var(--line-2); background: var(--white);
   font-size: 17px; transition: border-color 0.2s, box-shadow 0.2s;
 }
-.input:focus { outline: none; border-color: var(--p); box-shadow: 0 0 0 4px rgba(109, 75, 195, 0.16); }
+.input:focus { outline: none; border-color: var(--p); box-shadow: 0 0 0 4px rgba(147, 5, 0, 0.16); }
 textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .choice { position: relative; display: inline-flex; }
 .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
@@ -281,20 +287,20 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 }
 
 /* ───────── art (public-domain works, see /credits/) ───────── */
-.sticker { filter: drop-shadow(2px 0 0 #fdfcff) drop-shadow(-2px 0 0 #fdfcff) drop-shadow(0 2px 0 #fdfcff) drop-shadow(0 -2px 0 #fdfcff) drop-shadow(0 12px 16px rgba(28, 25, 78, 0.28)); }
+.sticker { filter: drop-shadow(2px 0 0 #fffcf3) drop-shadow(-2px 0 0 #fffcf3) drop-shadow(0 2px 0 #fffcf3) drop-shadow(0 -2px 0 #fffcf3) drop-shadow(0 12px 16px rgba(58, 6, 3, 0.28)); }
 .museum-label { font-family: var(--f-mono); font-size: 11px; line-height: 1.45; letter-spacing: 0.02em; color: var(--muted-2); }
 .museum-label b { display: block; font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 14px; color: var(--ink); letter-spacing: 0; }
-.art-frame { position: relative; padding: 10px; background: #fdfcff; box-shadow: 0 0 0 1px rgba(28, 25, 78, 0.12), 0 24px 40px -24px rgba(28, 25, 78, 0.55); }
+.art-frame { position: relative; padding: 10px; background: #fffcf3; box-shadow: 0 0 0 1px rgba(58, 6, 3, 0.12), 0 24px 40px -24px rgba(58, 6, 3, 0.55); }
 .art-frame--gilt { padding: 12px; background: linear-gradient(135deg, #c8a24f, #8a6a24 40%, #e1c27a 60%, #9c7a2f); }
 .art-frame img { display: block; width: 100%; height: auto; object-fit: cover; }
 .art-frame figcaption { display: block; }
 ::selection { background: var(--p); color: #fff; }
-.dark .museum-label { color: #b3add6; }
+.dark .museum-label { color: #e3c5b8; }
 .dark .museum-label b { color: var(--paper); }
 /* ───────── form feedback ───────── */
 .field__err { margin: 2px 0 0; font-size: 14px; color: var(--p3); min-height: 0; }
 .field__err:empty { display: none; }
-[aria-invalid='true'].input { border-color: var(--p); box-shadow: 0 0 0 4px rgba(109, 75, 195, 0.12); }
+[aria-invalid='true'].input { border-color: var(--p); box-shadow: 0 0 0 4px rgba(147, 5, 0, 0.12); }
 .btn.is-busy { opacity: 0.7; pointer-events: none; }
 .btn.is-busy .btn__chip svg { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

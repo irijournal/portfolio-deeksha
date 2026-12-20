@@ -2,12 +2,12 @@
  * The lookout: a wooden artist's mannequin sits on a crag above a sea of fog and looks out at a
  * floating grid of cards (services, concept brands, free tools), the way the figure in Friedrich's
  * "Wanderer above the Sea of Fog" looks out over the mist. Drag (or arrow keys) to pan around the arc;
- * hover a card and the mannequin turns its head to it; tap to open the card's panel.
+ * hover a card and the girl turns her head to it; tap to open the card's panel.
  * Everything is built from three.js primitives: crags are displaced icosahedra, the fog is two fbm planes.
  */
 import * as THREE from 'three';
 
-type Card = { tag: string; title: string; line: string; desc: string; note?: string; accent: string; links: { label: string; href: string }[] };
+type Card = { tag: string; title: string; line: string; desc: string; note?: string; accent: string; logo?: string; links: { label: string; href: string }[] };
 
 const root = document.querySelector<HTMLElement>('[data-lookout]');
 if (root) {
@@ -101,57 +101,235 @@ function egg(c: THREE.Vector3, r: THREE.Vector3, mat: THREE.Material) {
   return m;
 }
 
-/** The studio's wooden artist mannequin, sitting on the edge, facing -z. */
-function mannequin() {
-  const wood = new THREE.MeshPhysicalMaterial({ color: 0xd9b48a, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.45, sheen: 0.3, sheenColor: new THREE.Color(0xffe2bf) });
-  const joint = new THREE.MeshPhysicalMaterial({ color: 0xb88a5e, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.35 });
+/* ───────── the crayon girl ───────── */
+/** Three flat tones for cel shading. */
+const RAMP = (() => {
+  const t = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 214, 214, 214, 255, 255, 255, 255, 255]), 3, 1);
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+})();
+/** Wax crayon on paper: short slanted strokes in near shades, with specks of paper showing through. Tiles seamlessly. */
+function crayon(hex: string, rough = 1) {
+  const S = 256;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d')!;
+  g.fillStyle = hex;
+  g.fillRect(0, 0, S, S);
+  const n = parseInt(hex.slice(1), 16), r0 = n >> 16, g0 = (n >> 8) & 255, b0 = n & 255;
+  g.lineCap = 'round';
+  for (let i = 0; i < 1100; i++) {
+    const x = Math.random() * S, y = Math.random() * S, len = 7 + Math.random() * 18, a = -0.8 + (Math.random() - 0.5) * 0.4;
+    const k = (Math.random() - 0.5) * 52 * rough;
+    g.strokeStyle = `rgb(${r0 + k},${g0 + k},${b0 + k})`;
+    g.globalAlpha = 0.22 + Math.random() * 0.36;
+    g.lineWidth = 1 + Math.random() * 1.8;
+    for (const [dx, dy] of [[0, 0], [-S, 0], [0, S], [-S, S]]) {
+      g.beginPath();
+      g.moveTo(x + dx, y + dy);
+      g.lineTo(x + dx + Math.cos(a) * len, y + dy + Math.sin(a) * len);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 0.45;
+  g.fillStyle = '#fffcf3';
+  for (let i = 0; i < 600; i++) g.fillRect(Math.random() * S, Math.random() * S, 1 + Math.random() * 1.2, 1);
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  return t;
+}
+const toon = (hex: string, rough = 1) => new THREE.MeshToonMaterial({ map: crayon(hex, rough), gradientMap: RAMP });
+/** A drawn outline: the back faces, pushed out a fixed width on screen. */
+const OUTLINE = (() => {
+  const m = new THREE.MeshBasicMaterial({ color: 0x3a0603, side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      vec4 inkN = projectionMatrix * vec4(normalize(normalMatrix * normal), 0.0);
+      gl_Position.xy += normalize(inkN.xy + 1e-5) * 0.0042 * gl_Position.w;`,
+    );
+  };
+  return m;
+})();
+function inked<T extends THREE.Mesh>(m: T) {
+  m.add(new THREE.Mesh(m.geometry, OUTLINE));
+  return m;
+}
+const ZP = new V(0, 0, 1);
+function lathe(pts: number[][], seg: number, mat: THREE.Material, phi0 = 0, phiLen = Math.PI * 2) {
+  // LatheGeometry wants the profile bottom-up for outward normals
+  return new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)).reverse(), seg, phi0, phiLen), mat);
+}
+function ring(r: number, tube: number, mat: THREE.Material) {
+  return inked(new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 40), mat));
+}
+/** A ribbon bow facing +z. */
+function bow(mat: THREE.Material, k = 1) {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const loop = inked(egg(new V(0.07 * s, 0.006, 0), new V(0.07, 0.045, 0.026), mat));
+    loop.rotation.z = 0.32 * s;
+    g.add(loop);
+    g.add(inked(limb(new V(0.012 * s, -0.01, 0.006), new V(0.05 * s, -0.095, 0.012), 0.016, 0.012, mat)));
+  }
+  g.add(inked(egg(new V(0, 0, 0.012), new V(0.03, 0.03, 0.026), mat)));
+  g.scale.setScalar(k);
+  return g;
+}
+/** A wax crayon along +y, tip up, in its paper wrapper. */
+function crayonStick(r: number, len: number, hex: string, wrapHex: string) {
+  const g = new THREE.Group();
+  const wax = toon(hex, 0.5), paper = toon(wrapHex, 0.5), ink = toon('#3a0603', 0.3);
+  g.add(inked(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), wax)));
+  const wrap = inked(new THREE.Mesh(new THREE.CylinderGeometry(r * 1.07, r * 1.07, len * 0.62, 20), paper));
+  wrap.position.y = -len * 0.06;
+  g.add(wrap);
+  for (const y of [0.18, -0.3]) {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.09, r * 1.09, len * 0.04, 20), ink);
+    band.position.y = y * len;
+    g.add(band);
+  }
+  const tip = inked(new THREE.Mesh(new THREE.ConeGeometry(r, len * 0.24, 20), wax));
+  tip.position.y = len * 0.62;
+  g.add(tip);
+  return g;
+}
+
+/** A little girl drawn in wax crayon, sitting on the edge with her feet over the drop, facing -z. */
+function crayonGirl() {
+  const skin = toon('#ffd9c4', 0.45), hair = toon('#2e1913', 0.7), dress = toon('#95bbea'), cream = toon('#fff8e7', 0.5), red = toon('#930500', 0.7);
+  hair.side = THREE.DoubleSide;
+  const dark = new THREE.MeshBasicMaterial({ color: 0x2b0a08 });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const blush = new THREE.MeshBasicMaterial({ color: 0xff7f86, transparent: true, opacity: 0.5, depthWrite: false });
   const body = new THREE.Group();
-  // hips and legs (world-ish coordinates: seat at y = 0, knees at the edge, shins over the drop)
-  body.add(egg(new V(0, 0.11, 0.02), new V(0.165, 0.1, 0.12), wood));
+
+  // skirt: a soft bell over the hips, pulled forward over the lap, with a cream frill at the hem
+  const bell = inked(lathe([[0, 0.27], [0.1, 0.266], [0.128, 0.225], [0.165, 0.14], [0.205, 0.06], [0.232, 0.018], [0.236, 0]], 40, dress));
+  bell.position.set(0, 0, -0.04);
+  bell.scale.set(1, 1, 1.3);
+  const frill = ring(0.234, 0.017, cream);
+  frill.rotation.x = Math.PI / 2;
+  frill.position.y = 0.012;
+  bell.add(frill);
+  body.add(bell);
+
+  // legs: skirt over the thighs, then bare shins, frilly socks and red shoes, swinging from the knee
   const legs: THREE.Group[] = [];
   for (const s of [-1, 1]) {
-    const hip = new V(0.09 * s, 0.08, -0.02), knee = new V(0.115 * s, 0.11, -0.44), ankle = new V(0.125 * s, -0.33, -0.56);
-    body.add(egg(hip, new V(0.072, 0.072, 0.072), joint));
-    body.add(limb(hip, knee, 0.078, 0.056, wood));
-    body.add(egg(knee, new V(0.056, 0.056, 0.056), joint));
+    const hip = new V(0.075 * s, 0.075, -0.03), knee = new V(0.088 * s, 0.085, -0.33), ankle = new V(0.006 * s, -0.29, -0.07);
+    body.add(inked(limb(hip, knee, 0.078, 0.066, dress)));
     const shin = new THREE.Group();
     shin.position.copy(knee);
-    shin.add(limb(new V(), ankle.clone().sub(knee), 0.052, 0.036, wood));
-    const foot = egg(ankle.clone().sub(knee).add(new V(0, -0.035, -0.06)), new V(0.042, 0.032, 0.1), wood);
-    foot.rotation.x = 0.5;
-    shin.add(foot);
+    shin.add(inked(limb(new V(), ankle, 0.046, 0.037, skin)));
+    const mid = ankle.clone().multiplyScalar(0.5);
+    shin.add(inked(limb(mid, ankle, 0.049, 0.042, cream)));
+    const cuff = ring(0.05, 0.012, cream);
+    cuff.position.copy(mid);
+    cuff.quaternion.setFromUnitVectors(ZP, ankle.clone().normalize());
+    shin.add(cuff);
+    const shoe = inked(egg(ankle.clone().add(new V(0, -0.028, -0.042)), new V(0.05, 0.04, 0.084), red));
+    shoe.rotation.x = 0.28;
+    shin.add(shoe);
     body.add(shin);
     legs.push(shin);
   }
-  // spine: leans forward from the hips
+
+  // body: a little forward lean, red sash with a bow at the back, puff sleeves and a cream collar
   const spine = new THREE.Group();
-  spine.position.set(0, 0.17, 0.02);
-  spine.rotation.x = -0.2;
+  spine.position.set(0, 0.2, -0.02);
+  spine.rotation.x = -0.06;
   body.add(spine);
-  spine.add(egg(new V(0, 0.12, 0), new V(0.118, 0.09, 0.088), joint));
-  const chest = egg(new V(0, 0.33, 0), new V(0.18, 0.16, 0.115), wood);
+  const chest = inked(egg(new V(0, 0.12, 0), new V(0.13, 0.15, 0.105), dress));
   spine.add(chest);
-  spine.add(limb(new V(0, 0.46, 0), new V(0, 0.57, 0), 0.042, 0.04, wood));
+  const sash = ring(0.118, 0.019, red);
+  sash.rotation.x = Math.PI / 2;
+  sash.scale.set(1, 0.86, 1);
+  sash.position.y = 0.035;
+  spine.add(sash);
+  const back = bow(red, 0.62);
+  back.position.set(0, 0.04, 0.09);
+  spine.add(back);
+  for (const s of [-1, 1]) spine.add(inked(egg(new V(0.122 * s, 0.205, 0), new V(0.058, 0.052, 0.058), dress)));
+  const collar = ring(0.058, 0.024, cream);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 0.262;
+  spine.add(collar);
+  spine.add(inked(limb(new V(0, 0.24, 0), new V(0, 0.31, 0), 0.034, 0.032, skin)));
   const neck = new THREE.Group();
-  neck.position.set(0, 0.56, 0);
+  neck.position.set(0, 0.3, 0);
   spine.add(neck);
+  const tilt = new THREE.Group();
+  tilt.rotation.x = -0.16; // cancels most of the look-up the animation puts on the neck
+  neck.add(tilt);
   const head = new THREE.Group();
-  neck.add(head);
-  head.add(egg(new V(0, 0.105, -0.01), new V(0.086, 0.112, 0.098), wood));
-  // arms: worked out in body space so the forearms rest on the knees and the hands meet in front
+  tilt.add(head);
+
+  // head: a big round face, a black bob with blunt bangs, and a red bow on the crown
+  const HC = new V(0, 0.165, -0.005), HR = new V(0.19, 0.175, 0.18);
+  head.add(inked(egg(HC, HR, skin)));
+  const cap = inked(new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.47), hair));
+  cap.position.copy(HC).add(new V(0, 0.006, 0.002));
+  cap.scale.set(0.205, 0.19, 0.198);
+  head.add(cap);
+  const bob = inked(lathe([[0.14, 0.3], [0.196, 0.245], [0.21, 0.18], [0.214, 0.11], [0.21, 0.055], [0.198, 0.028], [0.178, 0.034]], 36, hair, Math.PI + 0.95, Math.PI * 2 - 1.9));
+  bob.position.set(0, 0, -0.004);
+  bob.scale.set(1, 1, 0.97);
+  head.add(bob);
+  const hb = bow(red, 1);
+  hb.position.set(0.05, 0.33, 0.1);
+  hb.rotation.set(-0.8, 0.2, 0.25);
+  head.add(hb);
+  // face: eyes with a glint, rosy cheeks, a small smile
+  const onFace = (x: number, y: number, lift = 0) => {
+    const nx = x / HR.x, ny = (y - HC.y) / HR.y, nz = -Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+    const nrm = new V(nx / HR.x, ny / HR.y, nz / HR.z).normalize();
+    return { p: new V(x, y, HC.z + nz * HR.z).addScaledVector(nrm, lift), n: nrm };
+  };
+  for (const s of [-1, 1]) {
+    const e = onFace(0.068 * s, 0.148);
+    const eye = egg(e.p, new V(0.021, 0.031, 0.012), dark);
+    eye.quaternion.setFromUnitVectors(new V(0, 0, -1), e.n);
+    head.add(eye);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.0072, 10, 8), shine);
+    hl.position.copy(onFace(0.068 * s + 0.007, 0.16, 0.01).p);
+    head.add(hl);
+    const b = onFace(0.112 * s, 0.112, 0.003);
+    const ck = new THREE.Mesh(new THREE.CircleGeometry(0.03, 24), blush);
+    ck.position.copy(b.p);
+    ck.quaternion.setFromUnitVectors(ZP, b.n);
+    ck.scale.y = 0.7;
+    head.add(ck);
+  }
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0042, 6, 16, Math.PI), dark);
+  mouth.position.copy(onFace(0, 0.098, 0.004).p);
+  mouth.rotation.set(-0.4, 0, Math.PI);
+  head.add(mouth);
+
+  // arms: hands resting on her lap, a crayon in the right one
   body.updateMatrixWorld(true);
   for (const s of [-1, 1]) {
-    const sh = spine.localToWorld(new V(0.205 * s, 0.43, 0));
-    const elbow = new V(0.19 * s, 0.2, -0.33), wrist = new V(0.07 * s, 0.22, -0.5);
-    body.add(egg(sh, new V(0.056, 0.056, 0.056), joint));
-    body.add(limb(sh, elbow, 0.052, 0.042, wood));
-    body.add(egg(elbow, new V(0.043, 0.043, 0.043), joint));
-    body.add(limb(elbow, wrist, 0.04, 0.03, wood));
-    const hand = egg(wrist.clone().add(new V(-0.012 * s, 0, -0.045)), new V(0.034, 0.048, 0.026), wood);
-    hand.rotation.x = -0.9;
-    body.add(hand);
+    const sh = spine.localToWorld(new V(0.12 * s, 0.2, 0));
+    const elbow = new V(0.15 * s, 0.25, -0.08), wrist = new V(0.1 * s, 0.175, -0.2);
+    body.add(inked(limb(sh, elbow, 0.034, 0.03, skin)));
+    body.add(inked(limb(elbow, wrist, 0.03, 0.027, skin)));
+    body.add(inked(egg(wrist.clone().add(new V(-0.006 * s, -0.004, -0.024)), new V(0.031, 0.029, 0.034), skin)));
   }
-  return { body, spine, neck, head, chest, legs };
+  const held = crayonStick(0.011, 0.12, '#930500', '#c2382c');
+  held.position.set(0.094, 0.19, -0.235);
+  held.rotation.set(-1.0, 0, -0.35);
+  body.add(held);
+  // and a giant one lying beside her on the ledge
+  const big = crayonStick(0.05, 0.5, '#95bbea', '#5f8fd0');
+  big.rotation.set(0, 0.5, Math.PI / 2);
+  big.position.set(0.52, 0.05, 0.22);
+  body.add(big);
+  return { body, spine, neck, head, chest, chestY: 0.15, legs };
 }
 
 function sky() {
@@ -160,10 +338,10 @@ function sky() {
   const g = c.getContext('2d')!;
   const gr = g.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, '#cfd3ea');
-  gr.addColorStop(0.45, '#e2e1f0');
+  gr.addColorStop(0.45, '#e1e8f0');
   gr.addColorStop(0.62, '#f3efea');
-  gr.addColorStop(0.8, '#ebe8f1');
-  gr.addColorStop(1, '#dcdcec');
+  gr.addColorStop(0.8, '#e8ecf1');
+  gr.addColorStop(1, '#dce3ec');
   g.fillStyle = gr;
   g.fillRect(0, 0, 4, 512);
   const t = new THREE.CanvasTexture(c);
@@ -176,9 +354,9 @@ function puff() {
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, 'rgba(255,255,255,0.9)');
-  r.addColorStop(0.5, 'rgba(255,255,255,0.35)');
-  r.addColorStop(1, 'rgba(255,255,255,0)');
+  r.addColorStop(0, 'rgba(255, 255, 255,0.9)');
+  r.addColorStop(0.5, 'rgba(255, 255, 255,0.35)');
+  r.addColorStop(1, 'rgba(255, 255, 255,0)');
   g.fillStyle = r;
   g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c);
@@ -194,7 +372,7 @@ function fogSea(y: number, opacity: number, scale: number, drift: [number, numbe
     uniforms: {
       uTime: { value: 0 }, uOpacity: { value: opacity }, uScale: { value: scale }, uDrift: { value: new THREE.Vector2(...drift) },
       uLight: { value: new THREE.Color('#fbf9f6').convertLinearToSRGB() }, uShade: { value: new THREE.Color(shade).convertLinearToSRGB() },
-      uFar: { value: new THREE.Color('#efebee').convertLinearToSRGB() },
+      uFar: { value: new THREE.Color('#efebec').convertLinearToSRGB() },
     },
     vertexShader: /* glsl */ `
       varying vec3 vW; varying float vD;
@@ -245,16 +423,16 @@ function wrap(g: CanvasRenderingContext2D, text: string, max: number, lines: num
 }
 
 const CW = 760, CH = 464;
-function cardTexture(c: Card) {
+function cardTexture(c: Card, logo?: HTMLImageElement | null) {
   const cv = document.createElement('canvas');
   cv.width = CW; cv.height = CH;
   const g = cv.getContext('2d')!;
   roundRect(g, 6, 22, CW - 12, CH - 28, 12);
-  g.fillStyle = 'rgba(253,252,255,0.66)';
+  g.fillStyle = 'rgba(255, 252, 243,0.66)';
   g.fill();
   g.setLineDash([12, 9]);
   g.lineWidth = 3;
-  g.strokeStyle = 'rgba(28,25,78,0.5)';
+  g.strokeStyle = 'rgba(58, 6, 3,0.5)';
   g.stroke();
   g.setLineDash([]);
   // the tag sits on the top border, like a date stamp
@@ -262,12 +440,12 @@ function cardTexture(c: Card) {
   g.font = "500 24px 'IBM Plex Mono', ui-monospace, monospace";
   (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '3px';
   const tw = g.measureText(tag).width + 30;
-  g.fillStyle = '#fdfcff';
+  g.fillStyle = '#fffcf3';
   g.fillRect(34, 4, tw, 40);
   g.lineWidth = 2.5;
-  g.strokeStyle = '#1c194e';
+  g.strokeStyle = '#3a0603';
   g.strokeRect(34, 4, tw, 40);
-  g.fillStyle = '#1c194e';
+  g.fillStyle = '#3a0603';
   g.fillText(tag, 48, 32);
   (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
   // accent dot and title
@@ -275,17 +453,35 @@ function cardTexture(c: Card) {
   g.beginPath();
   g.arc(CW - 52, 76, 12, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#1c194e';
-  g.font = "400 84px 'Fraunces Variable', 'Fraunces', Georgia, serif";
-  const tl = wrap(g, c.title, CW - 110, 2);
-  tl.forEach((l, i) => g.fillText(l, 40, 162 + i * 84));
-  g.font = "400 33px 'Familjen Grotesk Variable', 'Familjen Grotesk', system-ui, sans-serif";
-  g.fillStyle = 'rgba(28,25,78,0.78)';
-  const ll = wrap(g, c.line, CW - 96, tl.length > 1 ? 1 : 2);
-  const y0 = 162 + tl.length * 84 + 18;
-  ll.forEach((l, i) => g.fillText(l, 42, y0 + i * 42));
+  g.fillStyle = '#3a0603';
+  if (logo && logo.naturalWidth) {
+    // the organisation's logo on a white plate, in place of its name
+    const bx = 40, by = 72, bw = CW - 120, bh = 200;
+    roundRect(g, bx, by, bw, bh, 16);
+    g.fillStyle = '#ffffff';
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(58, 6, 3, 0.16)';
+    g.stroke();
+    const k = Math.min((bw - 56) / logo.naturalWidth, (bh - 40) / logo.naturalHeight, 2.2);
+    const w = logo.naturalWidth * k, h = logo.naturalHeight * k;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(logo, bx + (bw - w) / 2, by + (bh - h) / 2, w, h);
+    g.font = "500 32px 'DM Sans Variable', system-ui, sans-serif";
+    g.fillStyle = 'rgba(58, 6, 3, 0.84)';
+    wrap(g, c.line, CW - 110, 2).forEach((l, i) => g.fillText(l, 42, by + bh + 54 + i * 42));
+  } else {
+    g.font = "700 76px Swash, Georgia, serif";
+    const tl = wrap(g, c.title, CW - 110, 2);
+    tl.forEach((l, i) => g.fillText(l, 40, 162 + i * 84));
+    g.font = "400 32px 'DM Sans Variable', system-ui, sans-serif";
+    g.fillStyle = 'rgba(58, 6, 3,0.78)';
+    const ll = wrap(g, c.line, CW - 96, tl.length > 1 ? 1 : 2);
+    const y0 = 162 + tl.length * 84 + 18;
+    ll.forEach((l, i) => g.fillText(l, 42, y0 + i * 42));
+  }
   g.font = "500 30px 'IBM Plex Mono', monospace";
-  g.fillStyle = '#6d4bc3';
+  g.fillStyle = '#930500';
   g.fillText('↗', CW - 66, CH - 34);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -305,10 +501,10 @@ async function lookout(root: HTMLElement) {
   renderer.toneMappingExposure = 1.1;
   const scene = new THREE.Scene();
   scene.background = sky();
-  scene.fog = new THREE.FogExp2(0xebe8f0, 0.017);
+  scene.fog = new THREE.FogExp2(0xe8ecf0, 0.017);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 400);
 
-  scene.add(new THREE.HemisphereLight(0xf1f0ff, 0x6c5a64, 1.5));
+  scene.add(new THREE.HemisphereLight(0xf0f7ff, 0x6b5b5d, 1.5));
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.4);
   sun.position.set(-4, 6, -10);
   const fill = new THREE.DirectionalLight(0xc9ceff, 0.9);
@@ -326,12 +522,12 @@ async function lookout(root: HTMLElement) {
     [-30, -7, -56, 9, 15], [22, -7, -62, 10, 17], [-7, -8, -84, 13, 16], [46, -7, -86, 12, 14], [-54, -7, -72, 11, 15], [9, -6, -40, 4, 7.5],
   ];
   peaks.forEach(([x, y, z, w, h], i) => {
-    const pk = crag(31 + i * 7, new V(w, h, w * 0.8), 10, ['#6a6377', '#8c859a', '#b5afc2'], undefined, 0.72);
+    const pk = crag(31 + i * 7, new V(w, h, w * 0.8), 10, ['#636c77', '#858e9a', '#afb8c2'], undefined, 0.72);
     pk.position.set(x, y, z);
     scene.add(pk);
   });
-  const seaA = fogSea(-2.25, 0.97, 0.085, [0.05, 0.012], '#bdb9d4');
-  const seaB = fogSea(-1.55, 0.5, 0.14, [-0.035, 0.02], '#d9d6e6');
+  const seaA = fogSea(-2.25, 0.97, 0.085, [0.05, 0.012], '#b9c5d4');
+  const seaB = fogSea(-1.55, 0.5, 0.14, [-0.035, 0.02], '#d6dde6');
   seaA.m.renderOrder = -3;
   seaB.m.renderOrder = -2;
   scene.add(seaA.m, seaB.m);
@@ -348,24 +544,27 @@ async function lookout(root: HTMLElement) {
     puffs.push({ s, x, v: (pr() - 0.5) * 0.25 });
   }
 
-  // the mannequin on the ledge
-  const fig = mannequin();
+  // the crayon girl on the ledge
+  const fig = crayonGirl();
   fig.body.position.set(0, 0.0, 0);
   scene.add(fig.body);
 
-  // the cards on an arc around the mannequin's head
+  // the cards on an arc around the girl's head
   const P = new V(0, 0.75, 0);
   const R = 9;
   const COLS = 6, STEP = 0.345;
   const rows = [3.7, 1.9, 0.1];
+  const loadImg = (src?: string) => (src ? new Promise<HTMLImageElement | null>((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); setTimeout(() => res(null), 4000); im.src = src; }) : Promise.resolve(null));
+  const logosP = Promise.all(cards.map((c) => loadImg(c.logo)));
   await Promise.race([
     Promise.all([
-      document.fonts.load("400 84px 'Fraunces Variable'"),
-      document.fonts.load("400 33px 'Familjen Grotesk Variable'"),
+      document.fonts.load('700 76px Swash'),
+      document.fonts.load("400 32px 'DM Sans Variable'"),
       document.fonts.load("500 24px 'IBM Plex Mono'"),
     ]),
     new Promise((r) => setTimeout(r, 2500)),
   ]).catch(() => {});
+  const logoImgs = await logosP;
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const cardGeo = new THREE.PlaneGeometry(2.92, 2.92 * (CH / CW));
   const edgeGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.86, 2.86 * (CH / CW) - 0.08));
@@ -373,14 +572,14 @@ async function lookout(root: HTMLElement) {
   const cms: CardMesh[] = cards.slice(0, COLS * rows.length).map((c, i) => {
     const col = i % COLS, row = Math.floor(i / COLS);
     const theta = (col - (COLS - 1) / 2) * STEP;
-    const tex = cardTexture(c);
+    const tex = cardTexture(c, logoImgs[cards.indexOf(c)]);
     tex.anisotropy = aniso;
     const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, toneMapped: false }));
     const base = new V(P.x + Math.sin(theta) * R, rows[row], P.z - Math.cos(theta) * R);
     m.position.copy(base);
     m.lookAt(P.x, rows[row], P.z);
     m.userData.i = i;
-    const edge = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x1c194e, transparent: true, opacity: 0, toneMapped: false }));
+    const edge = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x3a0603, transparent: true, opacity: 0, toneMapped: false }));
     edge.position.z = 0.002;
     edge.position.y = -0.04;
     m.add(edge);
@@ -398,6 +597,8 @@ async function lookout(root: HTMLElement) {
     open = i;
     fill$('[data-look-tag]', c.tag);
     fill$('[data-look-title]', c.title);
+    const lg = panel.querySelector<HTMLImageElement>('[data-look-logo]');
+    if (lg) { lg.hidden = !c.logo; if (c.logo) { lg.src = c.logo; lg.alt = c.title; } }
     fill$('[data-look-line]', c.line);
     fill$('[data-look-desc]', c.desc);
     fill$('[data-look-note]', c.note ?? '');
@@ -516,7 +717,7 @@ async function lookout(root: HTMLElement) {
       c.m.position.y += Math.sin(t * 0.6 + c.i * 1.3) * 0.04;
       (c.edge.material as THREE.LineBasicMaterial).opacity = c.lift * 0.9;
     });
-    // the mannequin looks at what you look at
+    // she looks at what you look at
     const focus = open >= 0 ? cms[open] : hover >= 0 ? cms[hover] : null;
     const wantYaw = focus ? focus.theta : yaw * 0.9;
     const wantPitch = focus ? Math.atan2(focus.y - 1.3, R) : 0.12;
@@ -525,9 +726,9 @@ async function lookout(root: HTMLElement) {
     fig.neck.rotation.set(0.2 + headPitch * 0.4, -headYaw * 0.45, 0);
     fig.head.rotation.set(headPitch * 0.6, -headYaw * 0.55, 0);
     fig.spine.rotation.y = -headYaw * 0.12;
-    fig.chest.scale.y = 0.16 * (1 + Math.sin(t * 1.6) * 0.015);
-    fig.legs[1].rotation.x = Math.sin(t * 1.1) * 0.12;
-    fig.legs[0].rotation.x = Math.sin(t * 1.1 + 2.4) * 0.06;
+    fig.chest.scale.y = fig.chestY * (1 + Math.sin(t * 1.6) * 0.02);
+    fig.legs[1].rotation.x = Math.sin(t * 1.7) * 0.24;
+    fig.legs[0].rotation.x = Math.sin(t * 1.7 + 2.4) * 0.2;
 
     seaA.mat.uniforms.uTime.value = t;
     seaB.mat.uniforms.uTime.value = t;

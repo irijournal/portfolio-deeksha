@@ -1,14 +1,15 @@
 ---
-import '@fontsource-variable/fraunces/full.css';
-import '@fontsource-variable/fraunces/full-italic.css';
-import '@fontsource-variable/familjen-grotesk/wght.css';
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/mansalva/400.css';
+import '@fontsource/gaegu/400.css';
+import '@fontsource/gaegu/700.css';
 import '../styles/global.css';
 import '../styles/portfolio.css';
-import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
-import famUrl from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
+import frauncesUrl from '../assets/fonts/swash-latin.woff2?url';
+import famUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import Seo from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Menu from '../components/Menu.astro';
@@ -36,7 +37,7 @@ const ld = schema.length ? schema : undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f2fa" />
+    <meta name="theme-color" content="#fff8e7" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={famUrl} as="font" type="font/woff2" crossorigin />

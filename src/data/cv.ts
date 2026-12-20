@@ -1,7 +1,7 @@
 
 export const MAIL = 'deeksha.tyagi2005@gmail.com';
 export const LINKEDIN = 'https://www.linkedin.com/in/deeksha-tyagi-9bab002b2';
-const A = { r: '#13305C', w: '#930500', l: '#2B7574' };
+const A = { r: '#571612', w: '#930500', l: '#2B7574' };
 const C = (tag: string, title: string, line: string, desc: string, accent: string) => ({ tag, title, line, desc, accent, links: [{ label: 'Ask me about this', href: '#contact' }] });
 export const work = [
   C('Research · 01/2026 – 06/2027', 'UNESCO India', 'Research Intern, Culture Sector and MGIEP', 'Research and projects in UNESCO India’s Culture Sector, and Peace in Education initiatives at UNESCO MGIEP.', A.r),
