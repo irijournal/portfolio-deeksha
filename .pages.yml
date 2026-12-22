@@ -1,0 +1,164 @@
+# Pages CMS (https://pagescms.org): edit the portfolio without touching code.
+# Every save is a commit to this branch, and the site redeploys by itself in about two minutes.
+media:
+  input: public/img
+  output: /img
+
+content:
+  - name: home
+    label: Home page words
+    type: file
+    path: src/data/home.json
+    description: 'Headings can wrap words in <span class="serif">…</span> to set them in the italic serif.'
+    fields:
+      - name: lookout
+        label: The lookout (3D girl on the cliff)
+        type: object
+        fields:
+          - { name: eyebrow, label: Small label, type: string }
+          - { name: heading, label: Heading, type: string }
+          - { name: lead, label: Text, type: text }
+          - { name: say, label: What the girl says when she turns round, type: string }
+      - name: web
+        label: Websites section
+        type: object
+        fields:
+          - { name: eyebrow, label: Small label, type: string }
+          - { name: heading, label: Heading, type: string }
+          - { name: lead, label: Text, type: text }
+
+  - name: sites
+    label: Websites I built
+    type: file
+    path: src/data/sites.json
+    fields:
+      - name: items
+        label: Websites
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Name, type: string, required: true }
+          - { name: url, label: Address (https://…), type: string, required: true }
+          - { name: image, label: Screenshot (1200 × 750), type: image }
+          - { name: kind, label: Kind of site, type: string }
+          - { name: year, label: Year, type: string }
+          - { name: stack, label: Built with, type: string }
+          - { name: text, label: What it is, type: text }
+          - { name: role, label: My role (optional), type: string }
+
+  - name: cv
+    label: CV
+    type: file
+    path: src/data/cv.json
+    fields:
+      - { name: mail, label: Email, type: string }
+      - { name: linkedin, label: LinkedIn, type: string }
+      - name: work
+        label: Work (cards over the fog, 18 fit)
+        type: object
+        list: true
+        fields:
+          - { name: tag, label: 'Tag (e.g. Research · 01/2026 – 06/2027)', type: string }
+          - { name: title, label: Organisation, type: string }
+          - { name: line, label: Role, type: string }
+          - { name: desc, label: What I did, type: text }
+          - { name: accent, label: Accent colour, type: string }
+          - { name: logo, label: Logo file name (in img/l), type: string }
+      - name: edu
+        label: Education
+        type: object
+        list: true
+        fields:
+          - { name: when, label: When, type: string }
+          - { name: title, label: Degree or course, type: string }
+          - { name: where, label: Where, type: string }
+          - { name: logo, label: Logo file name, type: string }
+      - name: honours
+        label: Honours
+        type: object
+        list: true
+        fields:
+          - { name: big, label: Big text, type: string }
+          - { name: title, label: Title, type: string }
+          - { name: text, label: Note, type: text }
+      - name: stage
+        label: Debate, speech and stage
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Group, type: string }
+          - { name: items, label: Items, type: string, list: true }
+      - name: arts
+        label: Articles and essays
+        type: object
+        list: true
+        fields:
+          - { name: outlet, label: Published in, type: string }
+          - { name: title, label: Title, type: string }
+          - { name: date, label: Date, type: string }
+          - { name: logo, label: Outlet logo file name, type: string }
+          - { name: url, label: Link, type: string }
+      - name: links
+        label: Other links
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: url, label: Link, type: string }
+      - name: talks
+        label: Talks and papers
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Date, type: string }
+          - { name: where, label: Where, type: string }
+          - { name: title, label: Title, type: string }
+          - { name: event, label: Event, type: string }
+      - name: screen
+        label: Films and screen
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: where, label: Where, type: string }
+          - { name: url, label: Link, type: string }
+      - { name: field, label: Fieldwork, type: string, list: true }
+      - name: langs
+        label: Languages
+        type: object
+        list: true
+        fields:
+          - { name: script, label: In its own script, type: string }
+          - { name: name, label: Name, type: string }
+          - { name: level, label: Level, type: string }
+          - { name: code, label: Code, type: string }
+      - name: skills
+        label: Skills
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Group, type: string }
+          - { name: items, label: Skills, type: string, list: true }
+      - name: logos
+        label: Logo wall
+        type: object
+        list: true
+        fields:
+          - { name: key, label: Logo file name, type: string }
+          - { name: name, label: Organisation, type: string }
+      - name: stats
+        label: Numbers
+        type: object
+        list: true
+        fields:
+          - { name: n, label: Number, type: number }
+          - { name: suffix, label: After the number, type: string }
+          - { name: label, label: What it counts, type: string }
+      - name: workLogos
+        label: Extra work logos
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Organisation, type: string }
+          - { name: logo, label: Logo file name, type: string }
+      - { name: medal, label: Medal labels, type: string, list: true }

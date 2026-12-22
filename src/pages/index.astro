@@ -3,14 +3,13 @@ import Base from '../layouts/Base.astro';
 import HeroGate from '../components/home/HeroGate.astro';
 import Intro from '../components/home/Intro.astro';
 import Lookout from '../components/home/Lookout.astro';
+import WebWing from '../components/home/WebWing.astro';
+import H from '../data/home.json';
 import GateViewer from '../components/home/GateViewer.astro';
 import ServicesList from '../components/home/ServicesList.astro';
 import Promises from '../components/home/Promises.astro';
 import Collection from '../components/home/Collection.astro';
-import Capsule from '../components/home/Capsule.astro';
 import Cabinet from '../components/home/Cabinet.astro';
-import Process from '../components/home/Process.astro';
-import Playground from '../components/home/Playground.astro';
 import CtaBig from '../components/CtaBig.astro';
 import { SITE } from '../config/site';
 import { work, WORK_LOGO } from '../data/cv';
@@ -22,21 +21,14 @@ const cards = work.map((c) => ({ ...c, logo: WORK_LOGO[c.title] ? url(`img/l/${W
   <HeroGate />
   <div id="about"><Intro /></div>
   <div id="work">
-    <Lookout
-      cards={cards}
-      eyebrow="02 — The lookout"
-      heading='Where I’ve <span class="serif">worked.</span>'
-      lead="Eighteen research posts, jobs and leadership roles, floating over the fog. <b>Drag to look around. Tap a card to step closer.</b>"
-    />
+    <Lookout cards={cards} {...H.lookout} />
   </div>
+  <div id="websites"><WebWing /></div>
   <div id="writing"><GateViewer /></div>
   <div id="talks"><ServicesList /></div>
   <div id="learning"><Promises /></div>
   <Collection />
-  <div id="capsule"><Capsule /></div>
   <div id="cabinet"><Cabinet /></div>
-  <div id="process"><Process /></div>
-  <div id="play"><Playground /></div>
   <div id="contact">
     <CtaBig title='Let’s make history <span class="serif">readable.</span>' sub="Research, writing, translation or a talk: tell me what you are working on and I’ll reply with honest next steps." />
   </div>

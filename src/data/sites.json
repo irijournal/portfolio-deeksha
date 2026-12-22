@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "title": "CRGD: The Public Policy Bridge",
+      "url": "https://crgdadmin.github.io/crgd-admin/",
+      "image": "img/sites/crgd.webp",
+      "kind": "Think-tank website",
+      "year": "2026",
+      "stack": "Astro · Pages CMS · GitHub Pages",
+      "text": "The full website for the Centre for Research on Governance and Development, an independent, non-partisan think tank in Thiruvananthapuram: research, programmes, events, publications, search and a browser CMS so the team can edit everything.",
+      "role": "Built end to end. I also lead CRGD’s international programmes."
+    },
+    {
+      "title": "International Research Insights",
+      "url": "https://internationalresearchinsights.com",
+      "image": "img/sites/iri.webp",
+      "kind": "Journal website",
+      "year": "2026",
+      "stack": "Astro · Pages CMS · GitHub Pages",
+      "text": "A peer-reviewed, open-access multidisciplinary e-journal (ISSN 2839-7134) in English and Hindi: submissions, issues, editorial policies, search and a CMS for the editors.",
+      "role": ""
+    },
+    {
+      "title": "Research and Writing",
+      "url": "https://researchwriting.in",
+      "image": "img/sites/rw.webp",
+      "kind": "Education website",
+      "year": "2026",
+      "stack": "HTML · CSS · JavaScript",
+      "text": "Tutoring, editing and academic coaching for international students: services, mentors, pricing, student resources and a blog.",
+      "role": ""
+    },
+    {
+      "title": "Upgate Creative",
+      "url": "https://irijournal.github.io/upgate/",
+      "image": "img/sites/upgate.webp",
+      "kind": "Studio website",
+      "year": "2026",
+      "stack": "Astro · Three.js · GSAP · Pages CMS",
+      "text": "A design studio’s site: websites, brands and AI tools, with a living Starry Night, a 3D lookout over the fog and a chat assistant.",
+      "role": ""
+    }
+  ]
+}

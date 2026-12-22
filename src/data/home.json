@@ -1,0 +1,13 @@
+{
+  "lookout": {
+    "eyebrow": "02 — The lookout",
+    "heading": "Where I’ve <span class=\"serif\">worked.</span>",
+    "lead": "Eighteen research posts, jobs and leadership roles, floating over the fog. <b>Drag to look around. Tap a card to step closer.</b> Tap the girl to say hi (just don&rsquo;t poke her head).",
+    "say": "Museum ghoom liya?"
+  },
+  "web": {
+    "eyebrow": "03 — The web wing",
+    "heading": "Websites I’ve <span class=\"serif\">built.</span>",
+    "lead": "Designed, written and built end to end, from a think tank to a journal. <b>Tilt a frame; tap it to visit.</b>"
+  }
+}

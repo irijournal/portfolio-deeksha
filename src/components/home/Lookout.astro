@@ -1,37 +1,37 @@
 ---
 /**
- * "The lookout": a wooden artist's mannequin sits on a crag above a sea of fog (after Friedrich's
- * "Wanderer above the Sea of Fog", 1818, sitting down this time) and looks out at a floating grid of
- * everything Upgate makes: services, concept brands and free tools. Drag to pan; tap a card to look closer.
- * The 3D lives in src/scripts/lookout.ts; every card is also a plain link in the list below for
- * keyboards, screen readers and search engines.
+ * "The lookout": a crayon girl stands where Friedrich's wanderer stood ("Wanderer above the Sea of Fog", c. 1818)
+ * and looks out at a floating grid of everything Deeksha has worked on. The sky is the painting itself; she, the
+ * rock and the fog are rebuilt in 3D. Drag to pan, tap a card to look closer, tap her to say hi.
+ * The 3D lives in src/scripts/lookout.ts; every card is also a plain link in the list below.
  */
 import { url } from '../../lib/url';
 
 type Card = { tag: string; title: string; line: string; desc: string; note?: string; accent: string; logo?: string; links: { label: string; href: string }[] };
-const P = Astro.props as { cards?: Card[]; eyebrow?: string; heading?: string; lead?: string };
+const P = Astro.props as { cards?: Card[]; eyebrow?: string; heading?: string; lead?: string; say?: string };
 const cards: Card[] = P.cards ?? [];
 ---
 
-<section class="look" data-lookout aria-labelledby="look-title">
+<section class="look" data-lookout data-look-sky={url('look/wanderer-sky.webp')} data-look-rock={url('look/rock.webp')} aria-labelledby="look-title">
   <div class="wrap look__head">
     <div>
       <span class="eyebrow">{P.eyebrow ?? 'The lookout'}</span>
       <h2 id="look-title" class="h2" data-split set:html={P.heading ?? 'Sit with us <span class="serif">for a minute.</span>'} />
     </div>
-    <p class="lead" set:html={P.lead ?? 'Everything Upgate makes, floating over the fog: services, concept brands and free tools. <b>Drag to look around. Tap a card to step closer.</b>'} />
+    <p class="lead" set:html={P.lead ?? 'Everything I have worked on, floating over the fog. <b>Drag to look around. Tap a card to step closer.</b> Tap the girl to say hi (just don&rsquo;t poke her head).'} />
   </div>
 
   <div class="look__stage" data-look-stage tabindex="0" aria-label="The lookout. Drag or use the arrow keys to pan; press Enter to open the card in the middle.">
     <canvas class="look__gl" aria-hidden="true"></canvas>
+    <p class="look__say" data-look-say aria-live="polite" hidden>{P.say ?? 'Museum ghoom liya?'}</p>
     <span class="look__pan" aria-hidden="true"><i>‹</i><i>›</i> Pan</span>
-    <p class="look__credit museum-label">After Caspar David Friedrich, <i>Wanderer above the Sea of Fog</i>, 1818. Sitting down, because it’s been a long week.</p>
+    <p class="look__credit museum-label">Caspar David Friedrich, <i>Wanderer above the Sea of Fog</i>, c.&nbsp;1818, Hamburger Kunsthalle (public domain). His sky; the rock rebuilt in 3D, with a crayon girl standing in for his wanderer.</p>
 
     <div class="look__panel" data-look-panel role="dialog" aria-labelledby="look-panel-title" hidden>
       <button class="look__close" type="button" data-look-close aria-label="Close">×</button>
       <span class="look__tag" data-look-tag></span>
-      <img class="look__logo" data-look-logo alt="" hidden />
       <h3 id="look-panel-title" class="look__title" data-look-title></h3>
+      <img class="look__logo" data-look-logo alt="" hidden />
       <p class="look__line hand" data-look-line></p>
       <p class="look__desc" data-look-desc></p>
       <p class="look__note" data-look-note></p>
@@ -48,13 +48,29 @@ const cards: Card[] = P.cards ?? [];
 </section>
 
 <style>
-  .look { position: relative; background: #cfdbea; color: var(--ink); overflow: clip; }
+  .look { position: relative; background: #b6c2d3; color: var(--ink); overflow: clip; }
   .look__head { display: grid; grid-template-columns: 1fr minmax(0, 0.8fr); gap: 20px 60px; align-items: end; padding-top: clamp(90px, 9vw, 140px); padding-bottom: clamp(10px, 2vw, 30px); position: relative; z-index: 1; }
-  .look .lead { color: #3a4e66; }
+  .look .lead { color: #353a48; }
   .look .lead b { color: var(--ink); }
   .look__stage { position: relative; height: min(88svh, 920px); min-height: 560px; outline: none; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .look__stage:active { cursor: grabbing; }
   .look__stage.is-hover { cursor: pointer; }
+  /* his question, in a speech bubble that follows his head */
+  .look__say { position: absolute; z-index: 4; left: 0; top: 0; margin: 0; padding: 8px 15px 10px; font-family: var(--f-hand); font-size: clamp(16px, 1.45vw, 21px); line-height: 1.1; color: var(--ink); white-space: nowrap; pointer-events: none; background: #fff; border: 2px solid var(--ink); border-radius: 20px; box-shadow: 3px 4px 0 rgba(58, 6, 3, 0.16); transform: translate(-50%, calc(-100% - 14px)); animation: look-say 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  .look__say::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 13px; height: 13px; background: #fff; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+  .look__say[hidden] { display: none; }
+  @keyframes look-say { from { opacity: 0; transform: translate(-50%, calc(-100% - 2px)) scale(0.5); } }
+  /* poke his head: three small handwritten ouches */
+  .look__stage :global(.look__ouch) { position: absolute; z-index: 3; pointer-events: none; font-family: var(--f-hand); font-size: clamp(14px, 1.2vw, 18px); line-height: 1; color: #b23a22; white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); opacity: 0; animation: look-ouch 1.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  @keyframes look-ouch {
+    0% { opacity: 0; transform: translate(-50%, -20%) rotate(var(--r)) scale(0.4); }
+    18% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1.1); }
+    30% { transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+    72% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -120%) rotate(var(--r)) scale(0.95); }
+  }
+  @media (prefers-reduced-motion: reduce) { .look__stage :global(.look__ouch) { animation-name: look-ouch-still; } }
+  @keyframes look-ouch-still { 0%, 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)); } 10%, 80% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)); } }
   .look__stage:focus-visible { box-shadow: inset 0 0 0 3px var(--p); }
   .look__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .look__pan {
@@ -65,7 +81,7 @@ const cards: Card[] = P.cards ?? [];
   .look__pan i { font-style: normal; font-size: 15px; letter-spacing: 0; animation: look-nudge 2.4s var(--ease) infinite; }
   .look__pan i:last-of-type { animation-direction: reverse; }
   @keyframes look-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
-  .look__credit { position: absolute; left: var(--pad); bottom: 20px; max-width: 30ch; color: #47596e; pointer-events: none; }
+  .look__credit { position: absolute; left: var(--pad); bottom: 20px; max-width: 30ch; color: #3c4150; pointer-events: none; }
 
   .look__panel {
     position: absolute; top: 24px; right: 24px; bottom: 24px; width: min(400px, calc(100% - 48px)); overflow: auto;
@@ -75,15 +91,13 @@ const cards: Card[] = P.cards ?? [];
     cursor: auto; user-select: text; -webkit-user-select: text; animation: look-in 0.5s var(--ease-out);
   }
   .look__panel[hidden] { display: none; }
-  .look__logo { display: block; height: 58px; width: auto; max-width: 75%; object-fit: contain; background: #fff; padding: 8px 14px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-2); margin-top: 6px; }
-  .look__logo[hidden] { display: none; }
   @keyframes look-in { from { opacity: 0; transform: translateX(24px); } }
   .look__close { position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--ink); }
   .look__close:hover { background: var(--p-xlight); }
   .look__tag { justify-self: start; padding: 6px 10px; border: 1.5px solid var(--ink); font: 500 10.5px/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; background: #fff; }
   .look__title { font: 400 clamp(32px, 3vw, 46px)/1 var(--f-display); letter-spacing: -0.02em; margin-top: 6px; }
   .look__line { font-size: 19px; color: var(--p); line-height: 1.3; }
-  .look__desc { color: var(--muted-2, #485a70); line-height: 1.55; }
+  .look__desc { color: var(--muted-2, #4b4870); line-height: 1.55; }
   .look__note { font-size: 13px; color: var(--muted); border-left: 2px solid var(--mustard); padding-left: 10px; }
   .look__note:empty { display: none; }
   .look__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -103,4 +117,6 @@ const cards: Card[] = P.cards ?? [];
   @media (prefers-reduced-motion: reduce) {
     .look__pan i { animation: none; }
   }
+  .look__logo { display: block; height: 58px; width: auto; max-width: 75%; object-fit: contain; background: #fff; padding: 8px 14px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-2); margin-top: 6px; }
+  .look__logo[hidden] { display: none; }
 </style>

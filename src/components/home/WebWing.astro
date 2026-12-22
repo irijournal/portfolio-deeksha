@@ -1,0 +1,105 @@
+---
+/**
+ * "The web wing": websites Deeksha designed, wrote and built, hung like paintings from a picture rail.
+ * Each frame tilts in 3D under the pointer and opens the live site. Edit the list in Pages CMS (Websites).
+ */
+import S from '../../data/sites.json';
+import H from '../../data/home.json';
+import { url } from '../../lib/url';
+const img = (p: string) => (/^https?:/.test(p) ? p : url(p.replace(/^\//, '')));
+const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<section class="ww" aria-labelledby="ww-title">
+  <div class="wrap ww__head">
+    <div>
+      <span class="eyebrow">{H.web.eyebrow}</span>
+      <h2 id="ww-title" class="h2" data-split set:html={H.web.heading} />
+    </div>
+    <p class="lead" set:html={H.web.lead} />
+  </div>
+  <div class="ww__rail" aria-hidden="true"></div>
+  <ul class="ww__wall" role="list">
+    {S.items.map((s, i) => (
+      <li class="ww__piece" style={`--tilt:${i % 2 ? 1.3 : -1.1}deg; --d:${(i * 0.9).toFixed(1)}s`}>
+        <a class="ww__frame" href={s.url} target="_blank" rel="noopener" data-tilt aria-label={`${s.title}, opens ${host(s.url)} in a new tab`}>
+          <span class="ww__mat">
+            <span class="ww__chrome" aria-hidden="true"><i></i><i></i><i></i><b>{host(s.url)}</b></span>
+            <img src={img(s.image)} alt={`The home page of ${s.title}`} width="1200" height="750" loading="lazy" decoding="async" />
+          </span>
+        </a>
+        <div class="ww__label">
+          <b class="ww__title">{s.title}</b>
+          <span class="ww__meta">{s.kind}, {s.year}</span>
+          <span class="ww__stack">{s.stack}</span>
+          <p>{s.text}</p>
+          {s.role && <p class="ww__role">{s.role}</p>}
+          <a class="ww__visit" href={s.url} target="_blank" rel="noopener">Visit the site <span aria-hidden="true">↗</span></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  // the frames lean towards the pointer, like a picture you tilt to see the light on it
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`);
+        el.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 9}deg`);
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.removeProperty('--rx');
+        el.style.removeProperty('--ry');
+      });
+    });
+  }
+</script>
+
+<style>
+  .ww { position: relative; background: #fff8e7; color: #3a0603; overflow: clip; padding-top: clamp(90px, 9vw, 140px); }
+  .ww__head { display: grid; grid-template-columns: 1fr minmax(0, 0.8fr); gap: 20px 60px; align-items: end; }
+  .ww__rail { height: 7px; margin-top: clamp(40px, 5vw, 70px); background: linear-gradient(#6b241a, #3a0603); box-shadow: 0 4px 10px rgba(58, 6, 3, 0.25); }
+  .ww__wall {
+    list-style: none; margin: 0; padding: 0 var(--pad) clamp(70px, 8vw, 120px);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: clamp(30px, 3.5vw, 56px);
+  }
+  .ww__piece { position: relative; padding-top: 74px; transform-origin: 50% 0; transform: rotate(var(--tilt)); animation: ww-sway 6s ease-in-out var(--d) infinite alternate; }
+  /* the two strings, from one brass nail at the rail down to the frame's top corners */
+  .ww__piece::before {
+    content: ''; position: absolute; top: 6px; left: 16%; right: 16%; height: 70px; pointer-events: none;
+    background:
+      linear-gradient(to bottom right, transparent calc(50% - 1px), #3a0603 calc(50% - 1px), #3a0603 calc(50% + 0.5px), transparent calc(50% + 0.5px)) left / 50% 100% no-repeat,
+      linear-gradient(to bottom left, transparent calc(50% - 1px), #3a0603 calc(50% - 1px), #3a0603 calc(50% + 0.5px), transparent calc(50% + 0.5px)) right / 50% 100% no-repeat;
+  }
+  .ww__piece::after { content: ''; position: absolute; top: 0; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f3d98b, #9a6a12 70%); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
+  .ww__piece:hover { animation-play-state: paused; }
+  .ww__frame {
+    display: block; padding: 12px; border-radius: 6px; text-decoration: none;
+    background: linear-gradient(135deg, #7a2a1d, #3a0603 55%, #5e1b12);
+    box-shadow: 0 30px 50px -28px rgba(58, 6, 3, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.25s ease-out, box-shadow 0.3s;
+  }
+  .ww__frame:hover { box-shadow: 0 44px 64px -30px rgba(58, 6, 3, 0.7), inset 0 0 0 2px rgba(255, 255, 255, 0.1); }
+  .ww__frame:focus-visible { outline: 3px solid #95bbea; outline-offset: 4px; }
+  .ww__mat { display: block; padding: 10px; background: #fffcf3; box-shadow: inset 0 0 0 1px rgba(58, 6, 3, 0.12); }
+  .ww__chrome { display: flex; align-items: center; gap: 5px; padding: 7px 9px; background: #e8eef7; border-radius: 7px 7px 0 0; }
+  .ww__chrome i { width: 8px; height: 8px; border-radius: 50%; background: #f0786a; flex: none; }
+  .ww__chrome i:nth-child(2) { background: #f5c451; }
+  .ww__chrome i:nth-child(3) { background: #69bd84; }
+  .ww__chrome b { margin-left: 6px; min-width: 0; padding: 3px 10px; border-radius: 99px; background: #fff; color: #3a4e66; font: 500 11px/1.3 'IBM Plex Mono', ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ww__mat img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .ww__label { margin-top: 18px; padding: 14px 16px 16px; background: #fffcf3; border: 1px solid rgba(58, 6, 3, 0.16); box-shadow: 0 10px 20px -14px rgba(58, 6, 3, 0.4); font-size: 14px; line-height: 1.5; }
+  .ww__title { display: block; font-family: Swash, Georgia, serif; font-size: 21px; line-height: 1.15; margin-bottom: 4px; }
+  .ww__meta, .ww__stack { display: block; font: 500 11.5px/1.5 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: 0.02em; color: #6b3a30; }
+  .ww__label p { margin: 8px 0 0; color: #4a2a24; }
+  .ww__role { font-style: italic; }
+  .ww__visit { display: inline-block; margin-top: 10px; color: #930500; font-weight: 600; text-decoration: none; border-bottom: 1.5px solid currentColor; }
+  .ww__visit:hover { color: #3a0603; }
+  @keyframes ww-sway { from { transform: rotate(calc(var(--tilt) - 0.7deg)); } to { transform: rotate(calc(var(--tilt) + 0.7deg)); } }
+  @media (max-width: 760px) { .ww__head { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .ww__piece { animation: none; } .ww__frame { transition: none; } }
+</style>
