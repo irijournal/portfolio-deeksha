@@ -93,9 +93,10 @@ function init(box: HTMLElement) {
   let last = performance.now();
   const tick = (now: number) => {
     if (!running) return;
-    const dt = Math.min(now - last, 32);
+    const dt = Math.min(now - last, 33);
     last = now;
-    Engine.update(engine, dt);
+    Engine.update(engine, dt / 2);
+    Engine.update(engine, dt / 2);
     for (const it of items) {
       if (!it.dropped) continue;
       const { x, y } = it.body.position;

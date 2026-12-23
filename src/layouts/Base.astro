@@ -4,8 +4,8 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/gaegu/400.css';
-import '@fontsource/gaegu/700.css';
+import '@fontsource/gaegu/latin-400.css';
+import '@fontsource/gaegu/latin-700.css';
 import '../styles/global.css';
 import '../styles/portfolio.css';
 import frauncesUrl from '../assets/fonts/swash-latin.woff2?url';
@@ -15,6 +15,7 @@ import Header from '../components/Header.astro';
 import Menu from '../components/Menu.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config/site';
+import { url } from '../lib/url';
 
 interface Props {
   title: string;
@@ -68,7 +69,7 @@ const ld = schema.length ? schema : undefined;
       <slot />
     </main>
     {!hideFooter && <Footer />}
-    <div class="grain" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true" style={`background-image:url(${url('grain.png')})`}></div>
     <div class="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__label"></div></div>
     <script>
       import '../scripts/app';

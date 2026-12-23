@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+import { breathe, lite, steady } from '../lib/smooth';
+
 type Ing = 'growth' | 'voice' | 'build' | 'mark';
 const INGS: Ing[] = ['growth', 'voice', 'build', 'mark'];
 const GLOW: Record<Ing, number> = { growth: 0xe46f7f, voice: 0xc70700, build: 0x69a1e5, mark: 0x8cb7eb };
@@ -57,7 +59,7 @@ function init(root: HTMLElement) {
     (es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      try { world(root, canvas, stage, state); } catch (err) { console.warn('[capsule] 3D unavailable', err); root.classList.add('no-gl'); }
+      world(root, canvas, stage, state).catch((err) => { console.warn('[capsule] 3D unavailable', err); root.classList.add('no-gl'); });
     },
     { rootMargin: '700px 0px' },
   );
@@ -230,10 +232,13 @@ function city() {
 }
 
 /* ───────── the scene ───────── */
-function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement, state: State) {
+async function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement, state: State) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const small = matchMedia('(max-width: 760px)').matches;
+  const dpr = Math.min(window.devicePixelRatio, lite() ? 1 : small ? 1.4 : 1.6);
+  renderer.setPixelRatio(dpr);
+  const tune = steady(dpr, (d) => renderer.setPixelRatio(d));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -241,6 +246,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = studio(pmrem);
   scene.environmentIntensity = 0.75;
+  await breathe();
   scene.background = sky();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 220);
   const dot = softDot();
@@ -293,6 +299,8 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
       color: 0xe8f1fb, metalness: 0, roughness: 0.05, transmission: 1, thickness: 0.35, ior: 1.42,
       attenuationColor: new THREE.Color(0x9fc3ee), attenuationDistance: 3.5, clearcoat: 1, clearcoatRoughness: 0.04,
       specularIntensity: 1, envMapIntensity: 1.4, side: THREE.DoubleSide,
+      // real refraction draws the whole scene twice; phones get clear glass instead
+      ...(small ? { transmission: 0, transparent: true, opacity: 0.2, depthWrite: false } : {}),
     }),
   );
   const rimMat = new THREE.ShaderMaterial({
@@ -571,6 +579,7 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
     }
     cap.rotation.y = spin + Math.sin(t * 0.33) * 0.16;
     cap.position.y = Math.sin(t * 0.8) * 0.05;
+    tune();
     town.mat.uniforms.uTime.value = t;
 
     const { ox, oy, sw } = frameCamera();
@@ -591,6 +600,8 @@ function world(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
     if (!placed) { placed = true; stage.classList.add('is-placed'); }
   }
 
+  frameCamera();
+  await renderer.compileAsync(scene, camera).catch(() => {});
   let running = false;
   const vis = new IntersectionObserver((es) => {
     const on = es.some((e) => e.isIntersecting);

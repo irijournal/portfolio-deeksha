@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { breathe, lite, steady } from '../lib/smooth';
 
 type Card = { tag: string; title: string; line: string; desc: string; note?: string; accent: string; logo?: string; links: { label: string; href: string }[] };
 
@@ -653,7 +654,9 @@ async function lookout(root: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+  const dpr = Math.min(window.devicePixelRatio, lite() ? 1 : matchMedia('(max-width: 760px)').matches ? 1.4 : 1.6);
+  renderer.setPixelRatio(dpr);
+  const tune = steady(dpr, (d) => renderer.setPixelRatio(d));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   const scene = new THREE.Scene();
@@ -697,6 +700,7 @@ async function lookout(root: HTMLElement) {
   rock.updateMatrixWorld();
   const hit = new THREE.Raycaster(new V(0.12, 4, -0.03), new V(0, -1, 0)).intersectObject(rock)[0];
   const ground = hit ? hit.point.y : 0.06;
+  await breathe();
   const side = crag(19, new V(1.1, 1.6, 1.2), 14, RT, undefined, 0, undefined, rockMap);
   side.position.set(-2.3, -2.3, 1.2);
   scene.add(side);
@@ -710,16 +714,18 @@ async function lookout(root: HTMLElement) {
   const lip = crag(81, new V(2.6, 1.3, 1.2), 12, RT, 0.95, 0, undefined, rockMap);
   lip.position.set(0.15, -0.95, 2.4);
   scene.add(lip);
+  await breathe();
   // sandstone stacks standing out of the fog, left and right as in the painting, a few pines on the right;
   // a shade darker than the summit, so their sunlit and shaded sides read through the haze
   const FT: [string, string, string] = ['#9a8d7d', '#bcae9a', '#e6dcc9'];
-  ([[-6.2, -11, 0.8, 1.9, 0.42, 71], [-7.6, -12.6, 1.0, 2.3, 0.36, 72], [-5.0, -13.4, 0.6, 1.5, 0.5, 73], [-9.8, -14.5, 1.2, 2.0, 0.3, 74],
-    [6.6, -15.5, 1.7, 1.5, 0.18, 75], [9.2, -17.4, 1.2, 1.8, 0.3, 76], [4.9, -18.6, 0.9, 1.2, 0.35, 77], [-14, -24, 2.2, 2.8, 0.25, 78], [15, -27, 2.6, 2.6, 0.22, 79]] as number[][]).forEach(([x, z, w, h, sp, sd]) => {
+  for (const [x, z, w, h, sp, sd] of [[-6.2, -11, 0.8, 1.9, 0.42, 71], [-7.6, -12.6, 1.0, 2.3, 0.36, 72], [-5.0, -13.4, 0.6, 1.5, 0.5, 73], [-9.8, -14.5, 1.2, 2.0, 0.3, 74],
+    [6.6, -15.5, 1.7, 1.5, 0.18, 75], [9.2, -17.4, 1.2, 1.8, 0.3, 76], [4.9, -18.6, 0.9, 1.2, 0.35, 77], [-14, -24, 2.2, 2.8, 0.25, 78], [15, -27, 2.6, 2.6, 0.22, 79]]) {
     const o = crag(sd, new V(w, h, w * 0.85), 8, FT, undefined, sp, undefined, rockMap);
     o.position.set(x, -2.6 + h * 0.35, z);
     o.add(new THREE.Mesh(hullOf(o.geometry), OUTLINE)); // an ink edge, so each stack reads as a solid form in the mist
     scene.add(o);
-  });
+    await breathe();
+  }
   const pine = new THREE.MeshStandardMaterial({ color: 0x3b4136, roughness: 1, flatShading: true });
   const pr0 = rng(9);
   for (let i = 0; i < 7; i++) {
@@ -777,12 +783,14 @@ async function lookout(root: HTMLElement) {
   const cardGeo = new THREE.PlaneGeometry(2.92, 2.92 * (CH / CW));
   const edgeGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.86, 2.86 * (CH / CW) - 0.08));
   type CardMesh = { m: THREE.Mesh; edge: THREE.LineSegments; i: number; theta: number; view: number; y: number; base: THREE.Vector3; lift: number };
-  const cms: CardMesh[] = cards.slice(0, COLS * rows.length).map((c, i) => {
+  const cms: CardMesh[] = [];
+  for (const [i, c] of cards.slice(0, COLS * rows.length).entries()) {
     const col = i % COLS, row = Math.floor(i / COLS);
     // three columns either side, leaving the middle of the view to him and the painting
     const theta = Math.sign(col - (COLS - 1) / 2) * (GAP + (Math.abs(col - (COLS - 1) / 2) - 0.5) * STEP);
     const tex = cardTexture(c, logoImgs[cards.indexOf(c)]);
     tex.anisotropy = aniso;
+    renderer.initTexture(tex);
     const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, toneMapped: false }));
     const base = new V(P.x + Math.sin(theta) * R, rows[row], P.z - Math.cos(theta) * R);
     m.position.copy(base);
@@ -793,8 +801,9 @@ async function lookout(root: HTMLElement) {
     edge.position.y = -0.04;
     m.add(edge);
     scene.add(m);
-    return { m, edge, i, theta, view: Math.atan2(base.x - P.x, P.z + EYE_Z - base.z), y: rows[row], base, lift: 0 };
-  });
+    cms.push({ m, edge, i, theta, view: Math.atan2(base.x - P.x, P.z + EYE_Z - base.z), y: rows[row], base, lift: 0 });
+    await breathe();
+  }
 
   /* panel */
   const panel = root.querySelector<HTMLElement>('[data-look-panel]')!;
@@ -1028,12 +1037,14 @@ async function lookout(root: HTMLElement) {
     fig.tufts.forEach((tf, i) => tf.rotation.set(Math.sin(t * 2.1 + i * 1.7) * 0.07 + gust * 0.05, 0, Math.sin(t * 1.6 + i) * 0.09));
     fig.skirt.rotation.set(-0.02 - Math.abs(gust) * 0.035, 0, gust * 0.012);
 
+    tune();
     seaA.mat.uniforms.uTime.value = t;
     seaB.mat.uniforms.uTime.value = t;
     puffs.forEach((p, i) => { p.s.position.x = p.x + Math.sin(t * 0.05 + i) * 3 + t * p.v; });
     renderer.render(scene, camera);
   }
 
+  await renderer.compileAsync(scene, camera).catch(() => {});
   let running = false, greeted = false;
   new IntersectionObserver((es) => {
     const on = es.some((e) => e.isIntersecting);

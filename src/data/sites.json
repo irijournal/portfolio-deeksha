@@ -32,12 +32,12 @@
     },
     {
       "title": "Upgate Creative",
-      "url": "https://irijournal.github.io/upgate/",
+      "url": "http://upgate.in/",
       "image": "img/sites/upgate.webp",
       "kind": "Studio website",
       "year": "2026",
-      "stack": "Astro · Three.js · GSAP · Pages CMS",
-      "text": "A design studio’s site: websites, brands and AI tools, with a living Starry Night, a 3D lookout over the fog and a chat assistant.",
+      "stack": "Astro · Three.js · GSAP · SQLite in the browser · Pages CMS",
+      "text": "A software and website studio’s site: seven working backend systems you can try to break, nine concept brands with demo sites, free QR and Google tools for small businesses, and a living Starry Night at the door.",
       "role": ""
     }
   ]

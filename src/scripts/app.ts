@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { initSound, sfx } from './sound';
+import { whenCalm } from '../lib/smooth';
 const captureAttribution = () => {}; const track = (..._a: unknown[]) => {};
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -234,17 +235,34 @@ document.addEventListener('click', (e) => {
   sfx('pop');
 });
 
-/* ───────── page modules (loaded only when present) ───────── */
-const modules: [string, () => Promise<unknown>][] = [
+/* ───────── page modules: the opening scene starts once the page is calm, the rest as you scroll towards them ───────── */
+const near = (el: Element, margin: number, run: () => void) => {
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    run();
+  }, { rootMargin: `${margin}px 0px` });
+  io.observe(el.getClientRects().length ? el : el.parentElement!); // a display:contents mount has no box of its own
+};
+// big background pictures wait their turn too
+$$('[data-art]').forEach((el) => near(el, 900, () => el.style.setProperty(el.dataset.artVar!, `url(${el.dataset.art})`)));
+
+const modules: [sel: string, load: () => Promise<unknown>, margin?: number][] = [
   ['[data-hero-gate]', () => import('./hero-gate')],
-  ['[data-gate-viewer]', () => import('./gate-viewer')],
-  ['[data-process]', () => import('./process')],
-  ['[data-playground]', () => import('./playground')],
-  ['[data-capsule]', () => import('./capsule')],
-  ['[data-lookout]', () => import('./lookout')],
+  ['[data-gate-viewer]', () => import('./gate-viewer'), 900],
+  ['[data-process]', () => import('./process'), 700],
+  ['[data-playground]', () => import('./playground'), 500],
+  ['[data-dome]', () => import('./dome'), 900],
+  ['[data-capsule]', () => import('./capsule'), 1400],
+  ['[data-lookout]', () => import('./lookout'), 1400],
 ];
-modules.forEach(([sel, load]) => {
-  if ($(sel)) load().catch((err) => console.error('[upgate] module failed', sel, err));
+if (fine && !reduce) modules.push(['[data-trail]', () => import('./trail'), 200]);
+modules.forEach(([sel, load, margin]) => {
+  const el = $(sel);
+  if (!el) return;
+  const run = () => load().catch((err) => console.error('[museum] module failed', sel, err));
+  if (margin === undefined) whenCalm(run);
+  else near(el, margin, run);
 });
 
 window.addEventListener('load', () => ScrollTrigger.refresh());

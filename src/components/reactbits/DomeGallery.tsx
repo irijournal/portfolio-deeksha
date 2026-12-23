@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useCallback } from 'react';
 import { useGesture } from '@use-gesture/react';
 import './DomeGallery.css';
 
-type ImageItem = string | { src: string; alt?: string };
+type ImageItem = string | { src: string; alt?: string; full?: string };
 
 type DomeGalleryProps = {
   images?: ImageItem[];
@@ -32,6 +32,7 @@ type DomeGalleryProps = {
 
 type ItemDef = {
   src: string;
+  full?: string;
   alt: string;
   x: number;
   y: number;
@@ -113,7 +114,7 @@ function buildItems(pool: ImageItem[], seg: number): ItemDef[] {
     if (typeof image === 'string') {
       return { src: image, alt: '' };
     }
-    return { src: image.src || '', alt: image.alt || '' };
+    return { src: image.src || '', alt: image.alt || '', full: image.full };
   });
 
   const usedImages = Array.from({ length: totalSlots }, (_, i) => normalizedImages[i % normalizedImages.length]);
@@ -134,6 +135,7 @@ function buildItems(pool: ImageItem[], seg: number): ItemDef[] {
   return coords.map((c, i) => ({
     ...c,
     src: usedImages[i].src,
+    full: (usedImages[i] as { full?: string }).full,
     alt: usedImages[i].alt
   }));
 }
@@ -721,7 +723,7 @@ export default function DomeGallery({
               <div
                 key={`${it.x},${it.y},${i}`}
                 className="item"
-                data-src={it.src}
+                data-src={it.full ?? it.src}
                 data-offset-x={it.x}
                 data-offset-y={it.y}
                 data-size-x={it.sizeX}

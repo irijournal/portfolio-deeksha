@@ -11,6 +11,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { breathe, lite, steady } from '../lib/smooth';
+
 gsap.registerPlugin(ScrollTrigger);
 
 
@@ -150,12 +152,14 @@ function around(arch: PathPt[], rail: PathPt[], d: number, step: number) {
   return out;
 }
 
-function init(root: HTMLElement) {
+async function init(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>('canvas.hero__canvas')!;
   const sticky = root.querySelector<HTMLElement>('.hero__sticky')!;
   const base = root.dataset.base || '/';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isSmall = window.matchMedia('(max-width: 760px)').matches;
+
+  if (lite()) { root.classList.add('no-webgl', 'is-static'); return; } // the poster stays
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -176,6 +180,7 @@ function init(root: HTMLElement) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
+  await breathe();
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 140);
 
@@ -220,6 +225,7 @@ function init(root: HTMLElement) {
     dartMesh.setMatrixAt(i, m4.compose(pv.set(p.x + t.x * 0.043, p.y + t.y * 0.043, 0.212), q, sc.set(0.009, 0.009, 0.01)));
   });
   frame.add(eggMesh, dartMesh);
+  await breathe();
 
   // corner rosettes
   [-1, 1].forEach((sx) => {
@@ -270,7 +276,7 @@ function init(root: HTMLElement) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     // engraved: a light edge under a dark cut
-    const word = 'U P G A T E';
+    const word = 'D E E K S H A';
     g.fillStyle = 'rgba(255, 244, 210,.7)';
     g.fillText(word, 321, 68);
     g.fillStyle = '#3b2a0c';
@@ -351,7 +357,9 @@ function init(root: HTMLElement) {
 
   /* ── the painting: Van Gogh, The Starry Night (1889, public domain), alive ── */
   const loader = new THREE.TextureLoader();
-  const paintTex = loader.load(`${base}art/starry.webp`);
+  let painted: () => void = () => {};
+  const paintReady = new Promise<void>((r) => (painted = r));
+  const paintTex = loader.load(`${base}art/starry${isSmall ? '-p' : ''}.webp`, () => painted(), undefined, () => painted());
   paintTex.colorSpace = THREE.SRGBColorSpace;
   paintTex.anisotropy = 8;
   const PM = 0.035; // canvas tucked under the lip
@@ -416,10 +424,13 @@ function init(root: HTMLElement) {
   panelG.position.set(HINGE, 0, 0.02);
   gate.add(panelG);
 
+  await breathe();
+
   /* ── the corridor of words ── */
   const TW = 4.6, TH = 3.6, Z0 = -0.1;
   let tunnelStop = -38;
   const tunnel = new THREE.Group();
+  tunnel.visible = false; // nothing to see until the window opens
   gate.add(tunnel);
   const basis = (right: THREE.Vector3, up: THREE.Vector3) => {
     const n = new THREE.Vector3().crossVectors(right, up);
@@ -474,14 +485,15 @@ function init(root: HTMLElement) {
   };
 
   let inside = false;
-  const buildTunnel = () => {
+  const buildTunnel = async () => {
     const hPx = isSmall ? 192 : 288;
     let deepest = 0;
-    WALLS.forEach((wall) => {
+    for (const wall of WALLS) {
       let z = wall.start;
       const H = wall.span * 0.84;
-      wall.words.forEach((w) => {
+      for (const w of wall.words) {
         const { t, aspect } = wordTexture(w, hPx);
+        renderer.initTexture(t);
         const L = H * aspect;
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(L, H),
@@ -492,9 +504,10 @@ function init(root: HTMLElement) {
         m.renderOrder = 3;
         tunnel.add(m);
         z -= L + 1.6;
-      });
+        await breathe(); // one word at a time, so the page never stalls
+      }
       deepest = Math.min(deepest, z);
-    });
+    }
     const Z1 = deepest - 7;
     const len = Z0 - Z1, mid = (Z0 + Z1) / 2;
     const wall = (w: number, h: number, color: number, quat: THREE.Quaternion, p: THREE.Vector3) => {
@@ -520,12 +533,12 @@ function init(root: HTMLElement) {
     tunnel.add(end);
     tunnelStop = Z1 + 5;
     if (inside) setInside(true, true);
+    await renderer.compileAsync(scene, camera).catch(() => {});
   };
   const fontsReady = Promise.all([
     document.fonts.load('700 100px Swash'),
     document.fonts.load('italic 400 100px "Instrument Serif"'),
   ]).catch(() => null);
-  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2500))]).then(buildTunnel);
 
   /* ── fragments escaping the painting (public-domain cut-outs, not stencilled) ── */
   const tex = (name: string) => {
@@ -547,7 +560,7 @@ function init(root: HTMLElement) {
   addEscapee('moon', 1.42, 1.32, 0.75, 0.58, -0.2);
   addEscapee('palette', -1.5, 1.02, 0.6, 0.64, 0.16);
   addEscapee('wave', -1.52, -1.3, 0.9, 0.58, 0.1);
-  addEscapee('phone', 1.5, -1.12, 0.55, 0.52, 0.28);
+  addEscapee('phone', 1.5, -0.55, 0.55, 0.52, 0.28);
 
   /* ── layout ── */
   const hint = root.querySelector<HTMLElement>('.hero__hint');
@@ -583,14 +596,15 @@ function init(root: HTMLElement) {
     }
     if (label) {
       label.style.left = `${R + 26}px`;
-      label.style.top = `${B - label.offsetHeight}px`;
+      label.style.top = `${Math.min(B, h - 104) - label.offsetHeight}px`; // clear of the chat plane in the corner
       label.style.visibility = w - R - 26 < 190 ? 'hidden' : '';
     }
   };
+  let cap = 9; // lowered by itself if this device can't keep up
   const layout = () => {
     const w = sticky.clientWidth;
     const h = sticky.clientHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 760 ? 1.6 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 760 ? 1.5 : 1.75, cap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     portrait = camera.aspect < 1;
@@ -602,7 +616,7 @@ function init(root: HTMLElement) {
       const sr = sticky.getBoundingClientRect();
       const wordsEl = root.querySelector<HTMLElement>('.hero__words');
       const copyEl = root.querySelector<HTMLElement>('.hero__content');
-      const top = wordsEl ? wordsEl.getBoundingClientRect().bottom - sr.top + 18 : h * 0.25;
+      const top = wordsEl ? wordsEl.getBoundingClientRect().bottom - sr.top + 18 : h * 0.12;
       const bottom = copyEl ? copyEl.getBoundingClientRect().top - sr.top - 12 : h * 0.7;
       const band = Math.max(bottom - top, h * 0.26);
       const frac = Math.min((band / h) * 0.96, ((0.66 * w) / h) * (GH / OW));
@@ -703,14 +717,17 @@ function init(root: HTMLElement) {
   const look = new THREE.Vector3();
   let visible = true;
   let first = true;
+  const tune = steady(Math.min(window.devicePixelRatio, isSmall ? 1.5 : 1.75), (d) => { cap = d; layout(); });
   new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0 }).observe(sticky);
 
   const frameFn = () => {
     if (!visible || document.hidden) return;
+    tune();
     clock.update();
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.getElapsed();
     const p = state.p;
+    tunnel.visible = p > 0.004;
 
     // 1 · the latch gives with a small jolt, then the painting swings open like a casement window
     const open = smooth(clamp01((p - 0.035) / 0.2));
@@ -767,15 +784,23 @@ function init(root: HTMLElement) {
     }
   };
 
+  // warm up behind the poster (painting loaded, shaders ready), so the first frame shown is the finished one
+  await Promise.race([paintReady, new Promise((r) => setTimeout(r, 6000))]);
+  renderer.initTexture(paintTex);
+  await breathe();
+  await renderer.compileAsync(scene, camera).catch(() => {});
+  await breathe();
   if (reduce) {
     root.classList.add('is-static');
     THREE.DefaultLoadingManager.onLoad = frameFn;
     frameFn();
   } else {
     renderer.setAnimationLoop(frameFn);
+    await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2500))]);
+    await buildTunnel();
   }
 }
 
 // run last, so every module-level constant above is initialised
 const heroRoot = document.querySelector<HTMLElement>('[data-hero-gate]');
-if (heroRoot) init(heroRoot);
+if (heroRoot) init(heroRoot).catch((err) => { console.warn('[hero] 3D unavailable', err); heroRoot.classList.add('no-webgl', 'is-static'); });

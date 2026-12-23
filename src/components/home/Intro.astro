@@ -1,6 +1,5 @@
 ---
 import Sticker from '../Sticker.astro';
-import ImageTrail from '../reactbits/ImageTrail';
 import { ART } from '../../data/art';
 import { art } from '../../lib/url';
 const trail = ART.map((a) => art(a.key, 'm'));
@@ -8,7 +7,7 @@ const trail = ART.map((a) => art(a.key, 'm'));
 
 <section class="intro section" aria-labelledby="intro-title" data-trail-zone>
   <div class="intro__trail" aria-hidden="true">
-    <ImageTrail client:only="react" items={trail} size={168} aspectRatio={0.8} radius={2} threshold={95} lifetime={0.7} rotation={7} sizeVariance={0.35} exitScale={0.4} />
+    <div class="intro__mount" data-trail={JSON.stringify(trail)}></div>
   </div>
   <div class="wrap intro__wrap">
     <span class="eyebrow">01 — The curator</span>
@@ -23,7 +22,7 @@ const trail = ART.map((a) => art(a.key, 'm'));
     <p class="intro__note hand" aria-hidden="true">psst — move your cursor<br />through this paragraph ↝</p>
 
     <div class="intro__art" aria-hidden="true">
-      <span class="intro__arch" style={`--intro-art:url(${art('pearl', 'm')})`}></span>
+      <span class="intro__arch" data-art={art('pearl', 'm')} data-art-var="--intro-art"></span>
       <Sticker name="books" size={190} rotate={-8} class="intro__a1" data-parallax="22" />
       <Sticker name="amphora" size={120} rotate={14} class="intro__a2" data-parallax="40" />
       <Sticker name="medal" size={96} rotate={-10} class="intro__a3" data-parallax="60" />
@@ -37,6 +36,7 @@ const trail = ART.map((a) => art(a.key, 'm'));
   @media (min-width: 1101px) { .intro__wrap { min-height: calc(170px + min(27vw, 360px) / 0.9); } }
   .intro__wrap { position: relative; z-index: 1; }
   .intro__trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .intro__mount { display: contents; }
   .intro__trail :global(.rb-trail) { z-index: 0; }
   .intro__trail :global(.rb-trail__img) { box-shadow: 0 0 0 6px #fffcf3, 0 18px 30px -12px rgba(58, 6, 3, 0.45); }
   .intro__text {
@@ -49,7 +49,7 @@ const trail = ART.map((a) => art(a.key, 'm'));
   }
   .intro__art { position: absolute; right: var(--pad); top: 150px; width: min(27vw, 360px); aspect-ratio: 0.9; pointer-events: none; }
   .intro__arch {
-    position: absolute; inset: 8% 14% 0 14%; border-radius: 999px 999px 6px 6px; background: var(--ink) var(--intro-art) 50% 30% / cover;
+    position: absolute; inset: 8% 14% 0 14%; border-radius: 999px 999px 6px 6px; background: var(--ink) var(--intro-art, none) 50% 30% / cover;
     box-shadow: inset 0 0 0 12px #fffcf3, 0 0 0 1px rgba(58, 6, 3, 0.15), 0 40px 60px -30px rgba(58, 6, 3, 0.55);
   }
   .intro__art :global(.sticker) { position: absolute; }
